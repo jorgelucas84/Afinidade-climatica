@@ -6,7 +6,8 @@ Mapa interativo dos 30 climas de Köppen-Geiger (1991–2020), com:
 - modo **★ Semelhantes ao Brasil** (só os climas que existem no Brasil);
 - vista **Semelhança com o Brasil** (cada país colorido pela sua nota);
 - zoom em qualquer país (roda do mouse, + / −, arrastar, duplo clique ou lista de países);
-- tabela com os países que têm o clima escolhido (% do território, km² e % do total mundial).
+- tabela com os países que têm o clima escolhido (% do território, km² e % do total mundial);
+- caixinhas para escolher as regiões (Brasil, América do Sul, América do Norte e Central, Europa, África, Ásia, Oceania, Antártida), em qualquer combinação; o link guarda a escolha (por exemplo `#brasil+europa`).
 
 ## Estrutura
 
@@ -54,6 +55,8 @@ A pasta `entrada/` está no `.gitignore`, porque os arquivos são grandes.
 - **% do território:** área de cada clima dividida pela área total do país.
 - **Semelhança com o Brasil:** `100 − ½ · Σ |%país − %Brasil|` sobre os 30 climas, que é o mesmo que somar a parcela em comum de cada clima. 100 = distribuição idêntica, 0 = nenhum clima em comum.
 - **Mapa:** reduzido a 0,1° (blocos de 12 × 12 pixels, clima predominante) para carregar rápido. As porcentagens e áreas são calculadas na resolução original de 1 km.
+
+- **Continentes:** campo `CONTINENT` do Natural Earth. Rússia, Turquia, Cazaquistão, Geórgia, Azerbaijão, Armênia, Chipre e Egito aparecem em dois continentes, com o território inteiro em cada um. A França inclui a Guiana Francesa.
 
 ## Fontes
 

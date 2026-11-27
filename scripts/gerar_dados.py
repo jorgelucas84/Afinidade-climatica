@@ -32,6 +32,13 @@ CORES = [[0,0,255],[0,120,255],[70,170,250],[255,0,0],[255,150,150],[245,165,0],
          [100,255,80],[50,200,0],[255,0,255],[200,0,200],[150,50,150],[150,100,150],[170,175,255],
          [90,120,220],[75,80,180],[50,0,135],[0,255,255],[55,200,255],[0,125,125],[0,70,95],
          [178,178,178],[102,102,102]]
+# Continente de cada país (abas do site). Países entre dois continentes aparecem nos dois.
+CONTINENTES = {"Asia": "asia", "Africa": "africa", "Europe": "europa", "North America": "america-do-norte",
+               "Oceania": "oceania", "South America": "america-do-sul", "Antarctica": "antartida"}
+ILHAS = {"ATF": "antartida", "SYC": "africa", "HMD": "oceania", "SHN": "africa", "MUS": "africa",
+         "IOT": "asia", "MDV": "asia", "SGS": "america-do-sul", "CLP": "america-do-norte"}   # "Seven seas" no Natural Earth
+DOIS = {"RUS": ["europa", "asia"], "TUR": ["europa", "asia"], "KAZ": ["asia", "europa"], "GEO": ["asia", "europa"],
+        "AZE": ["asia", "europa"], "ARM": ["asia", "europa"], "CYP": ["europa", "asia"], "EGY": ["africa", "asia"]}
 R_TERRA = 6371.0088   # raio médio da Terra (km)
 FATOR = 12            # 12 x 12 pixels de 1/120° = células de 0,1° no mapa
 
@@ -93,6 +100,7 @@ def main():
             "s": round(float(100 - 0.5 * np.abs(p - pct[bra]).sum()), 1),
             "p": [round(float(x), 2) for x in p],
             "a": [round(float(x), 1) for x in area[i, 1:]],
+            "c": DOIS.get(g["ADM0_A3"]) or [ILHAS.get(g["ADM0_A3"]) or CONTINENTES[g["CONTINENT"]]],
         }
 
     json.dump({"W": w2, "H": h2, "cls": png(classe, "L"), "cid": png(rgb, "RGB"), "countries": paises,
