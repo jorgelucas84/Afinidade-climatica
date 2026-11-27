@@ -37,8 +37,8 @@ CONTINENTES = {"Asia": "asia", "Africa": "africa", "Europe": "europa", "North Am
                "Oceania": "oceania", "South America": "america-do-sul", "Antarctica": "antartida"}
 ILHAS = {"ATF": "antartida", "SYC": "africa", "HMD": "oceania", "SHN": "africa", "MUS": "africa",
          "IOT": "asia", "MDV": "asia", "SGS": "america-do-sul", "CLP": "america-do-norte"}   # "Seven seas" no Natural Earth
-DOIS = {"RUS": ["europa", "asia"], "TUR": ["europa", "asia"], "KAZ": ["asia", "europa"], "GEO": ["asia", "europa"],
-        "AZE": ["asia", "europa"], "ARM": ["asia", "europa"], "CYP": ["europa", "asia"], "EGY": ["africa", "asia"]}
+# A Rússia é dividida nos Montes Urais (aprox. 60° E): a oeste = Europa, a leste (e além de 180°) = Ásia.
+URAIS_LON = 60.0
 R_TERRA = 6371.0088   # raio médio da Terra (km)
 FATOR = 12            # 12 x 12 pixels de 1/120° = células de 0,1° no mapa
 
@@ -51,7 +51,15 @@ def main():
     campos = [f[0] for f in r.fields[1:]]
     regs = [dict(zip(campos, x)) for x in r.records()]
     formas = [(s.__geo_interface__, i + 1) for i, s in enumerate(r.shapes())]
-    N = len(regs) + 1
+    i_rus = next(i + 1 for i, g in enumerate(regs) if g["ADM0_A3"] == "RUS")
+    i_rus_asia = len(regs) + 1          # id extra para a parte asiática da Rússia
+    N = len(regs) + 2
+
+    def dividir_russia(pais, transf, largura):
+        lon = transf.c + (np.arange(largura) + 0.5) * transf.a
+        leste = (lon >= URAIS_LON) | (lon < -150)
+        pais[(pais == i_rus) & leste[None, :]] = i_rus_asia
+        return pais
 
     # 1) Área exata (km²) de cada clima em cada país, na resolução original de 1 km
     area = np.zeros((N, 31))
@@ -61,6 +69,7 @@ def main():
         jan = Window(0, y0, W, h)
         kg = src.read(1, window=jan)
         pais = rasterize(formas, out_shape=(h, W), transform=src.window_transform(jan), fill=0, dtype="int16")
+        pais = dividir_russia(pais, src.window_transform(jan), W)
         topo = T.f + (y0 + np.arange(h)) * T.e
         a_px = R_TERRA**2 * dl * (np.sin(np.deg2rad(topo)) - np.sin(np.deg2rad(topo + T.e)))  # km² por pixel
         m = (kg >= 1) & (kg <= 30)
@@ -77,8 +86,9 @@ def main():
         cont = np.stack([(a == k).sum(-1) for k in range(31)], -1)
         terra = cont[..., 1:].sum(-1)
         classe[y:y + hh] = np.where(terra * 2 >= FATOR * FATOR, cont[..., 1:].argmax(-1) + 1, 0)
-    id_pais = rasterize(formas, out_shape=(h2, w2), transform=from_origin(-180, 90, 360 / w2, 180 / h2),
-                        fill=0, dtype="uint16")
+    t2 = from_origin(-180, 90, 360 / w2, 180 / h2)
+    id_pais = rasterize(formas, out_shape=(h2, w2), transform=t2, fill=0, dtype="uint16")
+    id_pais = dividir_russia(id_pais, t2, w2)
 
     def png(arr, modo):
         b = io.BytesIO()
@@ -93,14 +103,17 @@ def main():
     bra = next(i for i in pct if regs[i - 1]["ADM0_A3"] == "BRA")
     paises = {}
     for i, p in pct.items():
-        g = regs[i - 1]
+        g = regs[i_rus - 1] if i == i_rus_asia else regs[i - 1]
+        nome = g.get("NAME_PT") or g["NAME"]
+        if i == i_rus: nome += " (parte europeia)"
+        if i == i_rus_asia: nome += " (parte asiática)"
         paises[i] = {
-            "n": g.get("NAME_PT") or g["NAME"],
+            "n": nome,
             "iso": g["ADM0_A3"],
             "s": round(float(100 - 0.5 * np.abs(p - pct[bra]).sum()), 1),
             "p": [round(float(x), 2) for x in p],
             "a": [round(float(x), 1) for x in area[i, 1:]],
-            "c": DOIS.get(g["ADM0_A3"]) or [ILHAS.get(g["ADM0_A3"]) or CONTINENTES[g["CONTINENT"]]],
+            "c": ["asia"] if i == i_rus_asia else [ILHAS.get(g["ADM0_A3"]) or CONTINENTES[g["CONTINENT"]]],
         }
 
     json.dump({"W": w2, "H": h2, "cls": png(classe, "L"), "cid": png(rgb, "RGB"), "countries": paises,

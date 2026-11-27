@@ -56,7 +56,7 @@ A pasta `entrada/` está no `.gitignore`, porque os arquivos são grandes.
 - **Semelhança com o Brasil:** `100 − ½ · Σ |%país − %Brasil|` sobre os 30 climas, que é o mesmo que somar a parcela em comum de cada clima. 100 = distribuição idêntica, 0 = nenhum clima em comum.
 - **Mapa:** reduzido a 0,1° (blocos de 12 × 12 pixels, clima predominante) para carregar rápido. As porcentagens e áreas são calculadas na resolução original de 1 km.
 
-- **Continentes:** campo `CONTINENT` do Natural Earth. Rússia, Turquia, Cazaquistão, Geórgia, Azerbaijão, Armênia, Chipre e Egito aparecem em dois continentes, com o território inteiro em cada um. A França inclui a Guiana Francesa.
+- **Continentes:** campo `CONTINENT` do Natural Earth, com uma exceção: a Rússia é dividida nos Montes Urais (aprox. 60° E) em "parte europeia" (Europa) e "parte asiática" (Ásia). Turquia, Cazaquistão, Cáucaso e Chipre ficam na Ásia; o Egito na África. A França inclui a Guiana Francesa.
 
 ## Fontes
 
