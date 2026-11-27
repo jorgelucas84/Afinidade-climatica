@@ -4,9 +4,10 @@ Gera o data.json usado pelo mapa (index.html) a partir do TIF de Köppen-Geiger.
 Entradas (baixe e coloque na pasta "entrada/"):
   - koppen_geiger_climatezones_1991_2020_1km.tif   (Beck et al. 2023, https://www.gloh2o.org/koppen/)
   - ne_10m_admin_0_countries.shp (+ .dbf .shx .prj) (Natural Earth 10m, https://www.naturalearthdata.com/)
+  - ne_10m_admin_1_states_provinces.shp (+ .dbf .shx .prj) (Natural Earth 10m, estados)
 
 Instalação:
-  pip install numpy pandas rasterio pyshp pillow
+  pip install numpy pandas rasterio pyshp pillow scipy
 
 Uso:
   python scripts/gerar_dados.py
@@ -18,12 +19,13 @@ import numpy as np
 import rasterio, shapefile
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
-from rasterio.windows import Window
+from rasterio.windows import Window, from_bounds
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TIF = os.path.join(RAIZ, "entrada", "koppen_geiger_climatezones_1991_2020_1km.tif")
 SHP = os.path.join(RAIZ, "entrada", "ne_10m_admin_0_countries.shp")
+SHP_ESTADOS = os.path.join(RAIZ, "entrada", "ne_10m_admin_1_states_provinces.shp")   # divisas dos estados
 SAIDA = os.path.join(RAIZ, "data.json")
 
 # Cores oficiais da legenda do TIF (classes 1 a 30)
@@ -95,8 +97,35 @@ def main():
         Image.fromarray(arr, modo).save(b, "PNG", optimize=True)
         return base64.b64encode(b.getvalue()).decode()
 
+    # 2b) Estados do Brasil: área por clima (1 km) e id do estado no mapa de 0,1°
+    re_ = shapefile.Reader(SHP_ESTADOS, encoding="utf-8")
+    ce = [f[0] for f in re_.fields[1:]]
+    est = sorted([(dict(zip(ce, r_)), s_) for r_, s_ in zip(re_.records(), re_.shapes())
+                  if dict(zip(ce, r_))["adm0_a3"] == "BRA"], key=lambda t_: t_[0]["name"])
+    formas_e = [(s_.__geo_interface__, i + 1) for i, (_, s_) in enumerate(est)]
+    jan = from_bounds(-75, -35, -28, 6, T).round_offsets().round_lengths()
+    kg = src.read(1, window=jan); te = src.window_transform(jan)
+    ide = rasterize(formas_e, out_shape=kg.shape, transform=te, fill=0, dtype="uint8")
+    topo = te.f + np.arange(kg.shape[0]) * te.e
+    a_px = R_TERRA**2 * dl * (np.sin(np.deg2rad(topo)) - np.sin(np.deg2rad(topo + te.e)))
+    area_e = np.zeros((len(est) + 1, 31)); m = (kg >= 1) & (kg <= 30)
+    np.add.at(area_e, (ide[m], kg[m]), np.broadcast_to(a_px[:, None], kg.shape)[m])
+    estados = [{"n": d_["name"], "uf": d_["postal"],
+                "a": [round(float(x), 1) for x in area_e[i + 1, 1:]],
+                "p": [round(float(x), 2) for x in 100 * area_e[i + 1, 1:] / area_e[i + 1, 1:].sum()]}
+               for i, (d_, _) in enumerate(est)]
+    id_est = rasterize(formas_e, out_shape=(h2, w2), transform=t2, fill=0, dtype="uint8")
+    i_bra = next(i + 1 for i, g in enumerate(regs) if g["ADM0_A3"] == "BRA")
+    id_est[id_pais != i_bra] = 0
+    falta = (id_pais == i_bra) & (id_est == 0)            # litoral: usa o estado mais próximo
+    if falta.any():
+        from scipy import ndimage
+        iy, ix = ndimage.distance_transform_edt(id_est == 0, return_distances=False, return_indices=True)
+        id_est[falta] = id_est[iy[falta], ix[falta]]
+
     rgb = np.zeros((h2, w2, 3), np.uint8)
     rgb[..., 0], rgb[..., 1] = id_pais >> 8, id_pais & 255   # id do país codificado em R e G
+    rgb[..., 2] = id_est                                     # id do estado (Brasil) em B
 
     # 3) Semelhança com o Brasil = 100 − ½·Σ|%país − %Brasil| sobre os 30 climas
     pct = {i: 100 * area[i, 1:] / area[i, 1:].sum() for i in range(1, N) if area[i, 1:].sum() > 0}
@@ -117,7 +146,7 @@ def main():
         }
 
     json.dump({"W": w2, "H": h2, "cls": png(classe, "L"), "cid": png(rgb, "RGB"), "countries": paises,
-               "colors": CORES, "world": [round(float(x), 1) for x in area[:, 1:].sum(0)]},
+               "colors": CORES, "states": estados, "world": [round(float(x), 1) for x in area[:, 1:].sum(0)]},
               open(SAIDA, "w"), ensure_ascii=False)
     print("Pronto:", SAIDA, f"({len(paises)} países)")
 

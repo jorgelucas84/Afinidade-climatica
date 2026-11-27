@@ -7,6 +7,9 @@ Mapa interativo dos 30 climas de Köppen-Geiger (1991–2020), com:
 - vista **Semelhança com o Brasil** (cada país colorido pela sua nota);
 - zoom em qualquer país (roda do mouse, + / −, arrastar, duplo clique ou lista de países);
 - tabela com os países que têm o clima escolhido (% do território, km² e % do total mundial);
+- botão **Analisar somente o Brasil (estados)**: mapa do Brasil com as divisas dos 27 estados e, na parte de baixo, a % de cada clima estado por estado (por região, de A a Z ou pelo clima selecionado);
+- **Comparar dois climas**: escolha dois dos 30 climas e veja um texto com as diferenças (grupo, chuva, temperatura, paisagem), um quadro lado a lado, os países que têm os dois e um botão para mostrar só os dois no mapa;
+- seção com os critérios de cada clima do Brasil (variáveis, limites e equações de Köppen-Geiger);
 - caixinhas para escolher as regiões (Brasil, América do Sul, América do Norte e Central, Europa, África, Ásia, Oceania, Antártida), em qualquer combinação; o link guarda a escolha (por exemplo `#brasil+europa`).
 
 ## Estrutura
@@ -40,16 +43,20 @@ Depois abra `http://localhost:8000`.
 1. Crie a pasta `entrada/` e coloque nela:
    - `koppen_geiger_climatezones_1991_2020_1km.tif` — Beck et al. (2023), https://www.gloh2o.org/koppen/
    - `ne_10m_admin_0_countries.shp` e os arquivos `.dbf`, `.shx` e `.prj` — Natural Earth 10m, https://www.naturalearthdata.com/
+   - `ne_10m_admin_1_states_provinces.shp` e os arquivos `.dbf`, `.shx` e `.prj` — Natural Earth 10m (estados)
 2. Instale as bibliotecas e rode o script:
 
 ```
-pip install numpy pandas rasterio pyshp pillow
+pip install numpy pandas rasterio pyshp pillow scipy
 python scripts/gerar_dados.py
 ```
 
 A pasta `entrada/` está no `.gitignore`, porque os arquivos são grandes.
 
 ## Método
+
+- **Áreas:** Áreas calculadas a partir do mapa Köppen-Geiger 1991–2020 de 1 km (Beck et al., 2023), somando a área real de cada pixel dentro das fronteiras do Natural Earth 10m. Representam a área de terra com clima classificado e não incluem grandes lagos.
+- **Estados:** divisas do Natural Earth 10m (admin 1); a soma dos 27 estados é igual à área do Brasil.
 
 - **Área:** cada pixel do TIF (1/120°) entra com a sua área real na esfera, `R² · Δλ · (sen φ₁ − sen φ₂)` com R = 6371 km. Contar pixels sem esse ajuste exagera os climas perto dos polos.
 - **% do território:** área de cada clima dividida pela área total do país.
