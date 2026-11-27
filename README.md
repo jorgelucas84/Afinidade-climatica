@@ -1,0 +1,1 @@
+# Afinidade-clim-tica
