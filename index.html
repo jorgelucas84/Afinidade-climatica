@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climas de Köppen-Geiger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atlas plate — precise, calm, the map does the talking.
+   IDEA: a printed climate atlas page with its key beside the plate.
+   PICTURE: the 1991–2020 Köppen-Geiger world map, full width, explorable.
+   COLOUR and TYPE: the official Köppen colours on stone paper; Schibsted Grotesk.
+   LAYOUT: title, controls in one row, map, then the grouped key and Brazil's profile. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#14120f,#ece8e2);--mute:light-dark(#5b5650,#a9a29a);--rule:light-dark(#cfcac2,#3a352f);--sea:light-dark(#f6f4f0,#0f0e0d);--acc:#c8371e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1400px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.key button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label.chk{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 6px;font-size:15px;cursor:pointer}
+.plate{position:relative;background:var(--sea);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.plate canvas{display:block;width:100%;height:auto;cursor:grab;image-rendering:pixelated;touch-action:none}.plate canvas.drag{cursor:grabbing}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mute);background:var(--panel);padding:2px 8px;border-radius:6px;opacity:.9;pointer-events:none}
+.seg #zin,.seg #zout{font-size:20px;width:44px;padding:0}
+#tb tr{cursor:pointer}
+#tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 4px 16px #0003;display:none;max-width:260px;z-index:2}
+#tip b{font-size:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;box-shadow:inset 0 0 0 1px #0002}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.grad{display:none;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:10px}
+.grad i{display:block;height:12px;width:min(320px,60vw);border-radius:6px}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0 0 10px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 16px}
+.key h3{grid-column:1/-1;font-size:14px;margin:12px 0 2px;color:var(--mute);font-weight:600}
+.key button{all:unset;display:flex;gap:8px;align-items:center;min-height:32px;padding:2px 6px;border-radius:6px;cursor:pointer;font-size:14px}
+.key button:hover{background:var(--panel)}
+.key button[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink)}
+.key code{font:600 13px/1 "Schibsted Grotesk",system-ui,sans-serif;min-width:2.6em}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.row .t{height:10px;border-radius:5px;background:var(--rule);overflow:hidden}.row .t i{display:block;height:100%}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+#sel{font-size:14px;color:var(--mute);min-height:1.5em}
+.pick{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:6px 10px}
+.pick label{font-weight:600}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
+.nav{font:inherit;font-size:22px;width:44px;height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.nav.wide{width:auto;padding:0 14px;font-size:15px;font-weight:600}
+.sw.big{width:22px;height:22px;border-radius:5px;margin:0}
+.th{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.th h2{margin:0}
+#q{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--rule)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.br td{font-weight:700;background:light-dark(#fbecd9,#3a2a1a)}
+td .t{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--rule);vertical-align:middle;margin-right:8px;overflow:hidden}td .t i{display:block;height:100%}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Os 30 climas de Köppen-Geiger no mundo</h1>
+<p class="sub">Mapa de 1991–2020 a partir do TIF de 1 km (Beck et al. 2023), agregado a 0,1°. Escolha um clima no seletor (ou na legenda) para ver só ele, na cor original; a tabela abaixo do mapa lista os países que o têm. Passe o mouse para ver o clima e o país de cada ponto. Na vista “Semelhança com o Brasil”, cada país tem a cor da sua nota na planilha.</p>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Camada">
+  <button id="mClim" aria-pressed="true">Climas</button><button id="mSem" aria-pressed="false">Semelhança com o Brasil</button>
+ </div>
+ <div class="seg" role="group" aria-label="Enquadramento">
+  <button data-v="world" aria-pressed="true">Mundo</button><button data-v="sa" aria-pressed="false">América do Sul</button><button data-v="br" aria-pressed="false">Brasil</button>
+ </div>
+ <label class="chk"><input type="checkbox" id="bord" checked> Fronteiras</label>
+ <div class="seg" role="group" aria-label="Zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div>
+ <select id="cz" aria-label="Zoom no país"><option value="">Zoom no país…</option></select>
+</div>
+<div class="bar pick">
+ <label for="cs">Mostrar clima:</label>
+ <span class="sw big" id="csw"></span>
+ <select id="cs"></select>
+ <button class="nav wide" id="simBr">★ Semelhantes ao Brasil</button>
+ <button class="nav" id="prev" aria-label="Clima anterior">‹</button><button class="nav" id="next" aria-label="Próximo clima">›</button>
+ <label id="thw" hidden>Climas com pelo menos
+  <select id="th"><option value="0.01">0,01% do Brasil (todos os 9)</option><option value="0.5">0,5% do Brasil</option><option value="1">1% do Brasil</option><option value="5">5% do Brasil</option><option value="15">15% do Brasil</option></select></label>
+ <span id="sel"></span>
+</div>
+<div class="plate" id="plate"><canvas id="cv" width="3600" height="1800" aria-label="Mapa-múndi dos climas de Köppen-Geiger"></canvas><div id="tip"></div><div class="hint">Roda do mouse ou + / − para zoom · arraste para mover · duplo clique num país para enquadrá-lo</div><div id="load">Carregando o mapa…</div></div>
+<div class="grad" id="grad"><span>0</span><i id="gi"></i><span>100% semelhante ao Brasil</span></div>
+<section id="tbl" class="card" style="margin-top:20px" hidden>
+ <div class="th"><h2 id="tt"></h2><input id="q" type="search" placeholder="Buscar país…" aria-label="Buscar país"></div>
+ <p id="ts" class="sub" style="margin:0 0 10px"></p>
+ <div class="scroll" style="max-height:520px;overflow-y:auto"><table><thead><tr>
+  <th data-s="r">#</th><th data-s="n">País</th><th data-s="p" class="num">% do território do país</th><th data-s="a" class="num">Área com esse clima (km²)</th><th data-s="w" class="num">% do total mundial desse clima</th>
+ </tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<div class="cols">
+ <section><h2>Legenda</h2><div class="key" id="key"></div></section>
+ <section class="card"><h2>Perfil do Brasil</h2><div id="br"></div>
+ <p class="note">Porcentagem da área do território. Dados das planilhas “clima_brasil_mundo_koppen_1991-2020” e “koppen_1991-2020_dados_brutos”. Fronteiras: Natural Earth 10m.</p></section>
+</div>
+</div>
+<script>
+{
+const NM=[["Af","Floresta tropical"],["Am","Tropical de monção"],["Aw","Savana tropical"],["BWh","Deserto quente"],["BWk","Deserto frio"],["BSh","Semiárido quente (estepe)"],["BSk","Semiárido frio (estepe)"],["Csa","Mediterrâneo de verão quente"],["Csb","Mediterrâneo de verão ameno"],["Csc","Mediterrâneo de verão frio"],["Cwa","Subtropical úmido de inverno seco"],["Cwb","Subtropical de altitude (inverno seco)"],["Cwc","Subtropical de altitude frio (inverno seco)"],["Cfa","Subtropical úmido"],["Cfb","Oceânico temperado"],["Cfc","Oceânico subpolar"],["Dsa","Continental de verão seco e quente"],["Dsb","Continental de verão seco e ameno"],["Dsc","Subártico de verão seco"],["Dsd","Subártico de verão seco e inverno muito frio"],["Dwa","Continental de inverno seco e verão quente"],["Dwb","Continental de inverno seco e verão ameno"],["Dwc","Subártico de inverno seco"],["Dwd","Subártico de inverno seco e muito frio"],["Dfa","Continental úmido de verão quente"],["Dfb","Continental úmido de verão ameno"],["Dfc","Subártico (boreal)"],["Dfd","Subártico de inverno muito frio"],["ET","Tundra"],["EF","Calota de gelo"]];
+const GR={A:"A · Tropical",B:"B · Árido",C:"C · Temperado",D:"D · Frio (continental)",E:"E · Polar"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const VIEWS={world:[0,0,3600,1800],sa:[960,740,540,740]};let V={x:0,y:0,w:3600,h:1800},BB={};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
+let BRS=new Set(),D,cls,cid,COL,mode='clim',hl=0,view='world',borders=true,buf,bctx,brId=0;
+const ramp=t=>{const a=[234,241,239],b=[11,93,99];return a.map((v,i)=>Math.round(v+(b[i]-v)*t))};
+document.getElementById('gi').style.background=`linear-gradient(90deg,rgb(${ramp(0)}),rgb(${ramp(1)}))`;
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/png;base64,'+src});
+function px(i){const c=document.createElement('canvas');c.width=D.W;c.height=D.H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);return x.getImageData(0,0,D.W,D.H).data}
+function render(){
+ const W=D.W,H=D.H,im=bctx.createImageData(W,H),o=im.data;
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const sea=dark?[15,14,13]:[246,244,240],nod=dark?[60,56,52]:[205,200,192],bc=dark?[236,232,226]:[20,18,15];
+ for(let p=0;p<W*H;p++){
+  const k=cls[p],q=p*4;let c;
+  if(!k)c=sea;
+  else if(mode==='clim'){c=COL[k-1];if(hl===-1){if(!BRS.has(k-1))c=nod}else if(hl&&k!==hl)c=nod}
+  else{const ct=D.countries[cid[p]];c=ct&&ct.s!=null?ramp(Math.max(0,ct.s)/100):nod}
+  if(borders&&k){const x=p%W,n=cid[p];if((x<W-1&&cid[p+1]!==n)||(p+W<W*H&&cid[p+W]!==n))c=bc}
+  o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];o[q+3]=255}
+ bctx.putImageData(im,0,0);draw()}
+function clampV(){V.w=Math.min(3600,Math.max(24,V.w));V.h=V.w/2;V.x=Math.min(3600-V.w,Math.max(0,V.x));V.y=Math.min(1800-V.h,Math.max(0,V.y))}
+function draw(){clampV();const r=cv.getBoundingClientRect().width||900,s=Math.min(2,devicePixelRatio||1);
+ cv.width=Math.round(r*s);cv.height=Math.round(r*s/2);ctx.imageSmoothingEnabled=V.w>=2400;ctx.drawImage(buf,V.x,V.y,V.w,V.h,0,0,cv.width,cv.height)}
+function fit(x0,y0,x1,y1){const pw=(x1-x0)*.12+4,ph=(y1-y0)*.12+4;x0-=pw;x1+=pw;y0-=ph;y1+=ph;let w=Math.max(x1-x0,2*(y1-y0),24);V={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w/4,w,h:w/2};setPressed(null);draw()}
+function zoom(f,cx,cy){cx??=V.x+V.w/2;cy??=V.y+V.h/2;const w=V.w*f;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.w=w;V.h=w/2;setPressed(null);draw()}
+function setPressed(b){document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+function goCountry(id){const b=BB[id];if(!b)return;fit(b[0],b[1],b[2]+1,b[3]+1);document.getElementById('cz').value=id;
+ const pl=document.getElementById('plate').getBoundingClientRect();if(pl.top<0||pl.top>innerHeight*.5)document.getElementById('plate').scrollIntoView({behavior:'smooth',block:'start'})}
+function at(e){const b=cv.getBoundingClientRect();const x=Math.floor(V.x+(e.clientX-b.left)/b.width*V.w),y=Math.floor(V.y+(e.clientY-b.top)/b.height*V.h);return x>=0&&y>=0&&x<D.W&&y<D.H?{x,y,p:y*D.W+x}:null}
+cv.addEventListener('wheel',e=>{if(!D)return;e.preventDefault();const a=at(e)||{x:V.x+V.w/2,y:V.y+V.h/2},b=cv.getBoundingClientRect();
+ const fx=V.x+(e.clientX-b.left)/b.width*V.w,fy=V.y+(e.clientY-b.top)/b.height*V.h;zoom(e.deltaY>0?1.25:0.8,fx,fy)},{passive:false});
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,m:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3){drag.m=true;cv.classList.add('drag');tip.style.display='none'}
+ if(drag.m){const k=V.w/cv.getBoundingClientRect().width;V.x=drag.vx-dx*k;V.y=drag.vy-dy*k;setPressed(null);draw()}});
+const endDrag=()=>{drag=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('dblclick',e=>{const a=at(e);if(a&&cid[a.p])goCountry(cid[a.p]);else zoom(.5,a?.x,a?.y)});
+document.getElementById('zin').onclick=()=>zoom(.6);document.getElementById('zout').onclick=()=>zoom(1/.6);
+document.getElementById('cz').onchange=e=>{if(e.target.value)goCountry(e.target.value)};
+cv.addEventListener('mousemove',e=>{if(!D||drag?.m)return;const a=at(e);if(!a||!cls[a.p]){tip.style.display='none';return}
+ const k=cls[a.p],ct=D.countries[cid[a.p]],lat=(90-(a.y+.5)*180/D.H).toFixed(1),lon=(-180+(a.x+.5)*360/D.W).toFixed(1),c=COL[k-1];
+ tip.innerHTML=`<b><span class="sw" style="background:rgb(${c})"></span>${NM[k-1][0]} – ${esc(NM[k-1][1])}</b><br>${ct?esc(ct.n)+` · ${ct.p[k-1].toFixed(1)}% do país`:'Fora das fronteiras'}${ct&&ct.s!=null?`<br>Semelhança com o Brasil: ${ct.s.toFixed(1)}%`:''}<br><span style="color:var(--mute)">${lat}°, ${lon}°</span>`;
+ const b=document.getElementById('plate').getBoundingClientRect();let L=e.clientX-b.left+14,T=e.clientY-b.top+14;tip.style.display='block';
+ if(L+tip.offsetWidth>b.width)L-=tip.offsetWidth+28;if(T+tip.offsetHeight>b.height)T-=tip.offsetHeight+28;tip.style.left=L+'px';tip.style.top=T+'px'});
+cv.addEventListener('mouseleave',()=>tip.style.display='none');
+function key(){let h='',g='';NM.forEach(([c,n],i)=>{if(c[0]!==g){g=c[0];h+=`<h3>${GR[g]}</h3>`}h+=`<button data-k="${i+1}" aria-pressed="${hl===i+1}"><span class="sw" style="background:rgb(${COL[i]})"></span><code>${c}</code>${esc(n)}</button>`});document.getElementById('key').innerHTML=h}
+function setBRS(t){BRS=new Set();D.countries[brId].p.forEach((v,i)=>{if(v>=t)BRS.add(i)})}
+document.getElementById('th').onchange=e=>{setBRS(+e.target.value);pick(-1)};
+function pick(k){document.getElementById('thw').hidden=k!==-1;hl=k;document.getElementById('cs').value=String(k);
+ document.getElementById('csw').style.background=k===-1?`conic-gradient(${[...BRS].map(i=>`rgb(${COL[i]})`).join(',')})`:k?`rgb(${COL[k-1]})`:'conic-gradient(#0000ff,#46aafa,#ff0000,#f5a500,#c8ff50,#64ff50,#37c8ff,#007d7d,#b2b2b2,#0000ff)';
+ document.getElementById('sel').textContent=k===-1?'Só os climas que existem no Brasil; os demais em cinza.':k?'Os outros climas aparecem em cinza.':'';
+ if(mode!=='clim'){mode='clim';document.getElementById('mClim').setAttribute('aria-pressed',true);document.getElementById('mSem').setAttribute('aria-pressed',false);document.getElementById('grad').style.display='none'}
+ key();render();table()}
+document.getElementById('key').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;pick(hl===k?0:k)});
+document.getElementById('simBr').onclick=()=>pick(-1);
+document.getElementById('cs').onchange=e=>pick(+e.target.value);
+document.getElementById('prev').onclick=()=>pick(hl===-1?30:hl<=1?-1:hl-1);
+document.getElementById('next').onclick=()=>pick(hl===-1?1:hl>=30?-1:hl+1);
+let sk='a',sd=-1;
+document.querySelector('#tbl thead').addEventListener('click',e=>{const t=e.target.closest('th');if(!t)return;const k=t.dataset.s;if(k==='r'||k==='c')return;sd=sk===k?-sd:(k==='n'?1:-1);sk=k;table()});
+document.getElementById('q').oninput=()=>table();
+document.getElementById('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-id]');if(t)goCountry(t.dataset.id)});
+const nf=(v,d)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function table(){const box=document.getElementById('tbl');if(!hl){box.hidden=true;return}box.hidden=false;
+ const q=document.getElementById('q').value.trim().toLowerCase(),br=Object.values(D.countries).find(c=>c.iso==='BRA'),multi=hl===-1;
+ const J=multi?[...BRS]:[hl-1],w=J.reduce((t,j)=>t+D.world[j],0);
+ let L=Object.entries(D.countries).map(([id,c])=>{const a=J.reduce((t,j)=>t+c.a[j],0);return{id,n:c.n,iso:c.iso,a,p:J.reduce((t,j)=>t+c.p[j],0),w:multi?(c.s??0):100*a/w,c:J.filter(j=>c.a[j]>0).map(j=>NM[j][0]).join(', ')}}).filter(r=>r.a>0);
+ const tot=L.length;L.sort((x,y)=>y.a-x.a);L.forEach((r,i)=>r.r=i+1);
+ L.sort((x,y)=>sk==='n'?sd*x.n.localeCompare(y.n,'pt'):sd*(x[sk]-y[sk]));
+ const H=multi?['#','País','% do território com climas do Brasil','Área com climas do Brasil (km²)','Semelhança com o Brasil (%)','Climas do Brasil presentes']:['#','País','% do território do país','Área com esse clima (km²)','% do total mundial desse clima'];
+ document.querySelector('#tbl thead tr').innerHTML=H.map((h,i)=>`<th data-s="${['r','n','p','a','w','c'][i]}" class="${i>1&&i<5?'num':''}">${h}${['r','n','p','a','w','c'][i]===sk?(sd>0?' ▲':' ▼'):''}</th>`).join('');
+ if(multi){document.getElementById('tt').textContent=`Semelhantes ao Brasil: ${tot} países e territórios com algum clima do Brasil`;
+  document.getElementById('ts').textContent=`Climas do Brasil: ${J.map(j=>NM[j][0]).join(', ')}. Juntos somam ${nf(w,0)} km² no mundo. Climas que o Brasil não tem não aparecem no mapa nem entram na área.`}
+ else{const j=J[0];document.getElementById('tt').textContent=`${NM[j][0]} – ${NM[j][1]}: ${tot} países e territórios`;
+  document.getElementById('ts').textContent=`Total no mundo: ${nf(w,0)} km². No Brasil: ${br.p[j]>0?nf(br.p[j],2)+'% do território ('+nf(br.a[j],0)+' km²)':'o Brasil não tem esse clima'}.`}
+ const bar=multi?'linear-gradient(90deg,#0000ff,#46aafa,#f5a500,#c8ff50)':`rgb(${COL[J[0]]})`;
+ document.getElementById('tb').innerHTML=L.filter(r=>!q||r.n.toLowerCase().includes(q)).map(r=>`<tr class="${r.iso==='BRA'?'br':''}" data-id="${r.id}" title="Clique para dar zoom no país"><td class="num">${r.r}</td><td>${esc(r.n)}</td><td class="num"><span class="t"><i style="width:${Math.min(100,r.p)}%;background:${bar}"></i></span>${nf(r.p,2)}%</td><td class="num">${nf(r.a,0)}</td><td class="num">${nf(r.w,multi?1:2)}%</td>${multi?`<td>${esc(r.c)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${H.length}">Nenhum país encontrado.</td></tr>`}
+document.getElementById('mClim').onclick=()=>setMode('clim');document.getElementById('mSem').onclick=()=>{hl=0;pick(0);setMode('sem')};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='br')goCountry(brId);else{const q=VIEWS[v];fit(q[0],q[1],q[0]+q[2],q[1]+q[3]);if(v==='world')V={x:0,y:0,w:3600,h:1800},draw()}document.getElementById('cz').value=v==='br'?brId:'';setPressed(b)});
+document.getElementById('bord').onchange=e=>{borders=e.target.checked;render()};
+new ResizeObserver(()=>D&&draw()).observe(document.getElementById('plate'));
+new MutationObserver(()=>D&&render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('data.json').then(r=>r.json()).then(async d=>{D=d;COL=d.colors;
+ const [a,b]=await Promise.all([img(d.cls),img(d.cid)]);const A=px(a),B=px(b);
+ cls=new Uint8Array(d.W*d.H);cid=new Uint16Array(d.W*d.H);
+ for(let p=0;p<d.W*d.H;p++){const v=A[p*4];cls[p]=v>30?0:v;cid[p]=B[p*4]<<8|B[p*4+1]}
+ buf=document.createElement('canvas');buf.width=d.W;buf.height=d.H;bctx=buf.getContext('2d');
+ for(const i in d.countries)if(d.countries[i].iso==='BRA')brId=i;
+ for(let p=0;p<d.W*d.H;p++){const c=cid[p];if(!c)continue;const x=p%d.W,y=(p/d.W)|0,b=BB[c];if(!b)BB[c]=[x,y,x,y];else{if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}}
+ for(const i in BB){const b=BB[i];if(b[2]-b[0]<=1800)continue;const L=[3600,1800,-1,-1],R=[3600,1800,-1,-1];let nl=0,nr=0;
+  for(let p=0;p<d.W*d.H;p++)if(cid[p]==i){const x=p%d.W,y=(p/d.W)|0,q=x<1800?(nl++,L):(nr++,R);q[0]=Math.min(q[0],x);q[1]=Math.min(q[1],y);q[2]=Math.max(q[2],x);q[3]=Math.max(q[3],y)}
+  BB[i]=nl>nr?L:R}
+ document.getElementById('cz').innerHTML='<option value="">Zoom no país…</option>'+Object.entries(d.countries).filter(([i])=>BB[i]).sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt')).map(([i,c])=>`<option value="${i}">${esc(c.n)}</option>`).join('');
+ const bp=d.countries[brId].p;setBRS(0.01);document.getElementById('br').innerHTML=NM.map(([c,n],i)=>[c,n,i,bp[i]]).filter(r=>r[3]>0).sort((x,y)=>y[3]-x[3]).map(([c,n,i,v])=>`<div class="row" title="${esc(n)}"><code>${c}</code><span class="t"><i style="width:${v}%;background:rgb(${COL[i]})"></i></span><span>${v.toFixed(1)}%</span></div>`).join('');
+ document.getElementById('cs').innerHTML='<option value="0">Todos os climas</option><option value="-1">★ Semelhantes ao Brasil (climas do Brasil)</option>'+NM.map(([c,n],i)=>`<option value="${i+1}">${c} – ${esc(n)}</option>`).join('');pick(1);document.getElementById('load').remove()}).catch(()=>{document.getElementById('load').textContent='Não foi possível carregar os dados do mapa.'});
+}
+</script>
+</body>
+</html>
