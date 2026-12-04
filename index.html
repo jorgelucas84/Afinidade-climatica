@@ -516,7 +516,7 @@ function smRender(){if(!KG)return;const{D,cls,cid}=KG,Wd=D.W,H=D.H,dark=isDark()
  rowOf.forEach((r,i)=>{if(!r)return;const v=SM.val(r);let c=v==null?nod:ramp(v/10);if(SM.dim&&SM.dim(r))c=dim;if(r.iso==='BRA'&&SM.br)c=brc;pal[i]=c});
  const FL=[];if(SM.flag&&FLAGS){const fb=flagBoxes();rowOf.forEach((r,i)=>{if(r&&!(SM.dim&&SM.dim(r))&&FLAGS[r.iso]&&fb[i])FL[i]={d:FLAGS[r.iso],b:fb[i]}})}
  const im=SM.bctx.createImageData(Wd,H),o=im.data;
- for(let p=0;p<Wd*H;p++){const k=cls[p],q=p*4;let c;if(!k)c=sea;else{const n=cid[p];c=pal[n]||nod;const F=FL[n];if(F){const b=F.b,x=p%Wd,y=(p/Wd)|0,u=Math.min(119,Math.max(0,Math.floor((x-b[0])/(b[2]-b[0]+1)*120))),w=Math.min(89,Math.max(0,Math.floor((y-b[1])/(b[3]-b[1]+1)*90))),j=(w*120+u)*4;c=[F.d[j],F.d[j+1],F.d[j+2]]}const x=p%Wd;if((x<Wd-1&&cid[p+1]!==n&&cls[p+1])||(p+Wd<Wd*H&&cid[p+Wd]!==n&&cls[p+Wd]))c=bc}
+ for(let p=0;p<Wd*H;p++){const k=cls[p],q=p*4;let c;if(!k)c=sea;else{const n=cid[p];c=pal[n]||nod;const F=FL[n];if(F){const b=F.b,x=p%Wd,y=(p/Wd)|0,u=Math.min(119,Math.max(0,Math.floor((x-b[0])/(b[2]-b[0]+1)*120))),w=Math.min(89,Math.max(0,Math.floor((y-b[1])/(b[3]-b[1]+1)*90))),j=(w*120+u)*4;c=[F.d[j],F.d[j+1],F.d[j+2]]}const x=p%Wd;if(F){const T=SM.V.w>2000?2:1;let e=false;for(let d=1;d<=T&&!e;d++){const P=[p-d,p+d,p-d*Wd,p+d*Wd];for(const z of P){if(z<0||z>=Wd*H||!cls[z]||cid[z]!==n){e=true;break}}}if(e)c=[0,0,0]}else if((x<Wd-1&&cid[p+1]!==n&&cls[p+1])||(p+Wd<Wd*H&&cid[p+Wd]!==n&&cls[p+Wd]))c=bc}
   o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];o[q+3]=255}
  SM.bctx.putImageData(im,0,0);smDraw()}
 let FLAGS=null,FLAGP=null,FBOX=null;
