@@ -294,6 +294,16 @@ tr[data-iso]{cursor:pointer}tr[data-iso]:hover td{background:light-dark(#f3f1ed,
 .tabs.stuck{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .tab-btn{white-space:normal;line-height:1.25}
 .tab-btn .tx span{overflow:visible}
+.ncg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px;margin-top:6px}
+.nc{display:flex!important;align-items:center;justify-content:space-between;gap:8px;font-weight:400!important;font-size:13px!important;border:1px solid var(--rule);border-radius:10px;padding:4px 4px 4px 10px;background:var(--bg)}
+.nc input{width:52px;font:inherit;font-size:15px;min-height:34px;border:1px solid var(--rule);border-radius:8px;text-align:center;background:var(--panel);color:var(--ink)}
+.opt select{font-size:15px}
+.mina{display:flex;align-items:center;gap:10px;margin-top:4px}
+.mina input{width:110px;font:inherit;font-size:16px;min-height:40px;border:1px solid var(--rule);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.mina span{font-size:13px;color:var(--mute)}
+.mpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mpre .btnl{font-size:13px;min-height:32px;padding:0 10px}
+.mpre .btnl[aria-pressed=true]{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -445,7 +455,7 @@ const BOX={'América do Sul':[-83,14,-33,-57],'América do Norte':[-170,75,-50,1
 const TABS=['c1','c2','c3','c4','decisao'];
 const KCOL=['var(--k1)','var(--k2)','var(--k3)','var(--k4)'];
 const KN=['C1 · Produção científica','C2 · Densidade da malha','C3 · Qualidade da infraestrutura','C4 · Afinidade climática'];
-let R=[],BYISO={},NORM='cont',W=[25,25,25,25],NSEL=3,KG=null,ready=false;
+let R=[],BYISO={},NORM='cont',W=[25,25,25,25],MINA=43800,NC={'América do Sul':3,'América do Norte':3,'América Central e Caribe':2,'Europa':6,'Ásia':4,'Oceania':2,'África':3},KG=null,ready=false;
 const CF={c1:'',c2:'',c3:'',c4:'',decisao:''};
 const SORT={};
 const tip=document.createElement('div');tip.className='ftip';document.body.appendChild(tip);
@@ -477,16 +487,16 @@ addEventListener('hashchange',()=>{const t=curTab();if(t&&t!==TAB())showTab(t,fa
 
 /* ---------- cálculo ---------- */
 function recompute(){
- const g=r=>NORM==='cont'?r.k:'w',mx={};
- R.forEach(r=>{const m=mx[g(r)]||(mx[g(r)]=[0,0,0,0]);r.s1.forEach((v,i)=>m[i]=Math.max(m[i],v));m[3]=Math.max(m[3],r.D)});
- R.forEach(r=>{const m=mx[g(r)];r.n1=r.s1.map((v,i)=>m[i]?10*v/m[i]:0);r.c1=(r.n1[0]+r.n1[1]+r.n1[2])/3;r.c2=m[3]?10*r.D/m[3]:0;r.c3=0.03*r.R+r.Q;r.c4=r.IAC/10;r.cs=[r.c1,r.c2,r.c3,r.c4];r.nd3=!r.R&&!r.Q;r.nd2=!r.L});
+ const g=r=>NORM==='cont'?r.k:'w',mx={};R.forEach(r=>r.el=r.iso==='BRA'||r.A>=MINA);
+ R.filter(r=>r.el).forEach(r=>{const m=mx[g(r)]||(mx[g(r)]=[0,0,0,0]);r.s1.forEach((v,i)=>m[i]=Math.max(m[i],v));m[3]=Math.max(m[3],r.D)});
+ R.forEach(r=>{const m=mx[g(r)]||[0,0,0,0];r.n1=r.s1.map((v,i)=>m[i]?10*v/m[i]:0);r.c1=(r.n1[0]+r.n1[1]+r.n1[2])/3;r.c2=m[3]?10*r.D/m[3]:0;r.c3=0.03*r.R+r.Q;r.c4=r.IAC/10;r.cs=[r.c1,r.c2,r.c3,r.c4];r.nd3=!r.R&&!r.Q;r.nd2=!r.L});
  const t=W.reduce((a,b)=>a+b,0)||1;
  R.forEach(r=>{r.parts=r.cs.map((v,i)=>v*W[i]/t);r.iqr=r.parts.reduce((a,b)=>a+b,0);r.sel=false});
- CONTS.forEach(k=>{const L=R.filter(r=>r.k===k).sort((a,b)=>b.iqr-a.iqr);L.forEach((r,i)=>r.rk=i+1);L.filter(r=>r.iso!=='BRA').slice(0,NSEL).forEach(r=>r.sel=true)});
- [...R].sort((a,b)=>b.iqr-a.iqr).forEach((r,i)=>r.rg=i+1);
+ R.forEach(r=>r.rk=null);CONTS.forEach(k=>{const L=R.filter(r=>r.k===k&&r.el).sort((a,b)=>b.iqr-a.iqr);L.forEach((r,i)=>r.rk=i+1);L.filter(r=>r.iso!=='BRA').slice(0,NC[k]).forEach(r=>r.sel=true)});
+ R.forEach(r=>r.rg=null);R.filter(r=>r.el).sort((a,b)=>b.iqr-a.iqr).forEach((r,i)=>r.rg=i+1);
  const mw=[0,0,0,0],mc={};R.forEach(r=>{r.s1.forEach((v,i)=>mw[i]=Math.max(mw[i],v));mw[3]=Math.max(mw[3],r.D);const m=mc[r.k]||(mc[r.k]=[0,0,0,0]);r.s1.forEach((v,i)=>m[i]=Math.max(m[i],v));m[3]=Math.max(m[3],r.D)});
  const c1=(r,m)=>r.s1.reduce((a,v,i)=>a+(m[i]?10*v/m[i]:0),0)/3,c2=(r,m)=>m[3]?10*r.D/m[3]:0;
- R.forEach(r=>{r.tot=r.s1[0]+r.s1[1]+r.s1[2];r.cw=[c1(r,mw),c2(r,mw),r.c3,r.c4];r.cc=[c1(r,mc[r.k]),c2(r,mc[r.k]),r.c3,r.c4];r.rgc=[];r.rkc=[]});
+ R.forEach(r=>{r.tot=r.s1[0]+r.s1[1]+r.s1[2];r.cw=[c1(r,mw),c2(r,mw),r.c3,r.c4];r.cc=[c1(r,mc[r.k]),c2(r,mc[r.k]),r.c3,r.c4];r.n1=r.s1.map((v,i)=>mc[r.k][i]?10*v/mc[r.k][i]:0);r.rgc=[];r.rkc=[]});
  for(let i=0;i<4;i++){[...R].sort((a,b)=>i===0?b.tot-a.tot||b.cw[0]-a.cw[0]:b.cw[i]-a.cw[i]).forEach((r,j)=>r.rgc[i]=j+1);
   CONTS.forEach(k=>R.filter(r=>r.k===k).sort((a,b)=>b.cc[i]-a.cc[i]||(i===0?b.tot-a.tot:0)).forEach((r,j)=>r.rkc[i]=j+1))}
 }
@@ -639,13 +649,14 @@ function decTab(){const box=$('#t-decisao .gen'),f=CF.decisao,tot=W.reduce((a,b)
  <div class="card ctl"><div><h3 style="margin:0 0 6px;font-size:16px">Pesos dos critérios</h3>
  ${W.map((w,i)=>`<div class="wrow"><label for="w${i}"><span class="sw k${i+1}"></span>${KN[i]}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${w}" data-i="${i}"><b>${nf(wp[i],0)}%</b></div>`).join('')}
  <button class="btnl" id="weq" style="margin-top:6px">Pesos iguais (25% cada, como no relatório)</button></div>
- <div class="opt"><div><label for="nsel">Países escolhidos por continente</label><br><select id="nsel">${[1,2,3,4,5,6,8,10].map(n=>`<option ${n===NSEL?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="opt"><div><label for="mina">Área mínima para participar (mil km²)</label><div class="mina"><input type="number" id="mina" min="0" max="500" step="0.1" value="${String(MINA/1000).replace('.',',')==='0'?0:MINA/1000}"><span>= ${nf(MINA,0)} km²</span></div><div class="mpre">${[[0,'Sem filtro (planilha)'],[43800,'Área do RJ (43,8 mil)'],[50000,'50 mil']].map(([v,l])=>`<button class="btnl" data-a="${v}" aria-pressed="${v===MINA}">${l}</button>`).join('')}</div></div>
+ <div><label>Países escolhidos por continente</label><div class="ncg">${CONTS.map(k=>`<label class="nc"><span>${SHORT[k]||k}</span><input type="number" min="0" max="15" value="${NC[k]}" data-k="${k}"></label>`).join('')}</div></div>
  <div><label>Normalização de C1 e C2</label><br><div class="seg" role="group" aria-label="Normalização"><button data-n="cont" aria-pressed="${NORM==='cont'}">Por continente (planilha)</button><button data-n="w" aria-pressed="${NORM==='w'}">Mundial</button></div></div></div></div>
  <div class="dyn"></div>`;
  decDyn();
  box.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{W[+el.dataset.i]=+el.value;const t=W.reduce((a,b)=>a+b,0)||1;box.querySelectorAll('.wrow b').forEach((b,i)=>b.textContent=nf(100*W[i]/t,0)+'%');clearTimeout(decTab.t);decTab.t=setTimeout(()=>{recompute();decRefresh()},120)});
  $('#weq').onclick=()=>{W=[25,25,25,25];recompute();decTab()};
- $('#nsel').onchange=e=>{NSEL=+e.target.value;recompute();decTab()};
+ $('#mina').onchange=e=>{MINA=Math.max(0,Math.round(1000*(parseFloat(String(e.target.value).replace(',','.'))||0)));recompute();decTab()};box.querySelectorAll('.mpre button').forEach(b=>b.onclick=()=>{MINA=+b.dataset.a;recompute();decTab()});box.querySelectorAll('.nc input').forEach(el=>el.onchange=()=>{NC[el.dataset.k]=Math.max(0,Math.min(15,+el.value||0));recompute();decDyn()});
  box.querySelector('.ctl .seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;NORM=b.dataset.n;recompute();decTab()}}
 function decDyn(){const box=$('#t-decisao .gen .dyn'),f=CF.decisao,SEL=R.filter(r=>r.sel),y=scrollY;
  box.innerHTML=`<div class="card hero"><div class="big">${SEL.length}<small>países escolhidos</small></div><div class="sgrp">${CONTS.map(k=>`<div><h4>${k}</h4>${SEL.filter(r=>r.k===k).sort((a,b)=>a.rk-b.rk).map(r=>`<span class="pill" data-iso="${r.iso}"><b>${nf(r.iqr,2)}</b>${esc(r.n)}</span>`).join('')}</div>`).join('')}</div></div>
@@ -658,20 +669,21 @@ function decDyn(){const box=$('#t-decisao .gen .dyn'),f=CF.decisao,SEL=R.filter(
  <span class="eqb">IQR = w1·C1 + w2·C2 + w3·C3 + w4·C4,  com  w1 + w2 + w3 + w4 = 1<small>Equação 8 · no relatório, w = 0,25 para todos</small></span>
  <ol><li><b>C1</b> (Scopus), <b>C2</b> (IRF) e <b>C4</b> (Köppen) são normalizados de 0 a 10; <b>C3</b> (WEF) já sai de 0 a 10 pela Equação 5.</li>
  <li>Calcula-se o IQR de cada um dos ${R.length} países e ordena-se cada continente, como na aba “Ranking de Países” da planilha.</li>
- <li>Os ${NSEL} primeiros de cada continente (sem contar o Brasil) são escolhidos; mude o número e os pesos acima para testar a sensibilidade da escolha.</li></ol>
+ <li>${MINA?`Só participam países com pelo menos ${nf(MINA,0)} km² de área${MINA===43800?', a área do estado do Rio de Janeiro, usada como referência de território mínimo (Alagoas, Sergipe e o Distrito Federal são ainda menores)':''} (o Brasil sempre, como referência). Microestados e ilhas pequenas têm densidade de malha (C2) muito alta só porque a área é pequena, e isso distorcia a normalização e o ranking. O filtro é aplicado antes da normalização.`:'Todos os 195 países participam, como na planilha.'}</li>
+ <li>Os primeiros de cada continente (sem contar o Brasil) são escolhidos: ${CONTS.map(k=>`${k} ${NC[k]}`).join(', ')}. A Europa e a Ásia têm mais vagas porque concentram a maior parte da malha pavimentada e da produção científica; Oceania e América Central e Caribe têm poucos países elegíveis.</li></ol>
  <p class="note">Normalização atual de C1 e C2: <b>${NORM==='cont'?'por continente (o maior valor de cada continente vale 10), como na planilha':'mundial (o maior valor entre os 195 países vale 10)'}</b>. O relatório fala em “maior valor entre os países avaliados”.</p></div>`;
  const MX=Math.max(...R.map(r=>r.iqr));
  mountMap(box.querySelector('.mslot'),{val:r=>10*r.iqr/MX,dim:r=>!r.sel||(f&&r.k!==f),br:true,
-  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>IQR</span><span>${v2(r.iqr)}</span></div>${KN.map((n,i)=>`<div class="r"><span>${n.split(' · ')[0]}</span><span>${v2(r.cs[i])}</span></div>`).join('')}<div class="r"><span>Posição no continente</span><span>${r.rk}º</span></div>${r.iso==='BRA'?'<b style="color:#1f8a3b">Referência</b>':r.sel?'<b style="color:var(--acc)">✓ Escolhido</b>':''}`,
+  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>IQR</span><span>${v2(r.iqr)}</span></div>${KN.map((n,i)=>`<div class="r"><span>${n.split(' · ')[0]}</span><span>${v2(r.cs[i])}</span></div>`).join('')}<div class="r"><span>Posição no continente</span><span>${r.el?r.rk+'º':'fora (área pequena)'}</span></div>${r.iso==='BRA'?'<b style="color:#1f8a3b">Referência</b>':r.sel?'<b style="color:var(--acc)">✓ Escolhido</b>':''}`,
   click:r=>{const el=box.querySelector(`.crow[data-iso="${r.iso}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1400})}}});
  decTable(box);scrollTo(0,y)}
 function decRefresh(){decDyn()}
 const OPEN={};
-function contCard(k){const L=R.filter(r=>r.k===k).sort((a,b)=>b.iqr-a.iqr),mx=Math.max(...R.map(r=>r.iqr)),n=OPEN[k]?L.length:Math.min(L.length,Math.max(8,NSEL+3));
- return`<div class="card cc"><h3>${k}<small>${L.length} países</small></h3>${L.slice(0,n).map(r=>`<div class="crow ${r.sel?'sel':''}" data-iso="${r.iso}"><span class="rk">${r.rk}</span><span class="nm">${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓ escolhido</span>':''}${r.nd3?'<span class="tag nd" title="Sem dado de C3 no WEF 2019">sem C3</span>':''}</span><b>${v2(r.iqr)}</b><span class="stack">${r.parts.map((p,i)=>`<i style="width:${p/mx*100}%;background:${KCOL[i]}"></i>`).join('')}</span></div>`).join('')}
+function contCard(k){const L=R.filter(r=>r.k===k&&r.el).sort((a,b)=>b.iqr-a.iqr),out=R.filter(r=>r.k===k&&!r.el).length,mx=Math.max(...R.filter(r=>r.el).map(r=>r.iqr)),n=OPEN[k]?L.length:Math.min(L.length,Math.max(8,NC[k]+3));
+ return`<div class="card cc"><h3>${k}<small>${L.length} países${out?` · ${out} fora pela área`:''} · ${NC[k]} vaga${NC[k]===1?'':'s'}</small></h3>${L.slice(0,n).map(r=>`<div class="crow ${r.sel?'sel':''}" data-iso="${r.iso}"><span class="rk">${r.rk}</span><span class="nm">${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓ escolhido</span>':''}${r.nd3?'<span class="tag nd" title="Sem dado de C3 no WEF 2019">sem C3</span>':''}</span><b>${v2(r.iqr)}</b><span class="stack">${r.parts.map((p,i)=>`<i style="width:${p/mx*100}%;background:${KCOL[i]}"></i>`).join('')}</span></div>`).join('')}
  ${L.length>8?`<button class="more" data-k="${k}">${OPEN[k]?'Mostrar menos':`Mostrar os ${L.length}`}</button>`:''}</div>`}
 function decTable(box){const f=CF.decisao,q=(box.querySelector('.q')?.value||'').trim().toLowerCase();
- const cols=[['# cont.',r=>r.rk,r=>r.rk,'num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓</span>':''}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...[0,1,2,3].map(i=>[`<span class="sw k${i+1}"></span>C${i+1}`,r=>r.cs[i],r=>v2(r.cs[i]),'num']),['<b>IQR</b>',r=>r.iqr,r=>`<span class="mini"><i style="width:${r.iqr*10}%"></i></span><b>${v2(r.iqr)}</b>`,'num bn'],['# mundo',r=>r.rg,r=>r.rg,'num']];
+ const cols=[['# cont.',r=>r.rk??999,r=>r.rk??'–','num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓</span>':''}${r.el?'':'<span class="tag nd">área &lt; mínimo</span>'}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...[0,1,2,3].map(i=>[`<span class="sw k${i+1}"></span>C${i+1}`,r=>r.cs[i],r=>v2(r.cs[i]),'num']),['<b>IQR</b>',r=>r.iqr,r=>`<span class="mini"><i style="width:${r.iqr*10}%"></i></span><b>${v2(r.iqr)}</b>`,'num bn'],['# mundo',r=>r.rg??999,r=>r.rg??'–','num']];
  const s=SORT.decisao||(SORT.decisao={c:7,d:-1});
  let L=R.filter(r=>(!f||r.k===f)&&(!q||r.n.toLowerCase().includes(q)));
  L.sort((a,b)=>{const x=cols[s.c][1](a),y=cols[s.c][1](b);return s.d*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)});
