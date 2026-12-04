@@ -484,8 +484,11 @@ function recompute(){
  R.forEach(r=>{r.parts=r.cs.map((v,i)=>v*W[i]/t);r.iqr=r.parts.reduce((a,b)=>a+b,0);r.sel=false});
  CONTS.forEach(k=>{const L=R.filter(r=>r.k===k).sort((a,b)=>b.iqr-a.iqr);L.forEach((r,i)=>r.rk=i+1);L.filter(r=>r.iso!=='BRA').slice(0,NSEL).forEach(r=>r.sel=true)});
  [...R].sort((a,b)=>b.iqr-a.iqr).forEach((r,i)=>r.rg=i+1);
- for(let i=0;i<4;i++){[...R].sort((a,b)=>b.cs[i]-a.cs[i]).forEach((r,j)=>(r.rgc||(r.rgc=[]))[i]=j+1);
-  CONTS.forEach(k=>R.filter(r=>r.k===k).sort((a,b)=>b.cs[i]-a.cs[i]).forEach((r,j)=>(r.rkc||(r.rkc=[]))[i]=j+1))}
+ const mw=[0,0,0,0],mc={};R.forEach(r=>{r.s1.forEach((v,i)=>mw[i]=Math.max(mw[i],v));mw[3]=Math.max(mw[3],r.D);const m=mc[r.k]||(mc[r.k]=[0,0,0,0]);r.s1.forEach((v,i)=>m[i]=Math.max(m[i],v));m[3]=Math.max(m[3],r.D)});
+ const c1=(r,m)=>r.s1.reduce((a,v,i)=>a+(m[i]?10*v/m[i]:0),0)/3,c2=(r,m)=>m[3]?10*r.D/m[3]:0;
+ R.forEach(r=>{r.tot=r.s1[0]+r.s1[1]+r.s1[2];r.cw=[c1(r,mw),c2(r,mw),r.c3,r.c4];r.cc=[c1(r,mc[r.k]),c2(r,mc[r.k]),r.c3,r.c4];r.rgc=[];r.rkc=[]});
+ for(let i=0;i<4;i++){[...R].sort((a,b)=>i===0?b.tot-a.tot||b.cw[0]-a.cw[0]:b.cw[i]-a.cw[i]).forEach((r,j)=>r.rgc[i]=j+1);
+  CONTS.forEach(k=>R.filter(r=>r.k===k).sort((a,b)=>b.cc[i]-a.cc[i]||(i===0?b.tot-a.tot:0)).forEach((r,j)=>r.rkc[i]=j+1))}
 }
 
 /* ---------- mapa de notas (compartilhado entre as abas) ---------- */
@@ -536,7 +539,7 @@ const CRIT={
  c1:{i:0,code:'C1',title:'Produção científica em dimensionamento de pavimentos',
   fin:'Representa a relevância técnico-científica do país no tema: quanto o país publica sobre dimensionamento de pavimentos, métodos mecanístico-empíricos e propriedades de misturas asfálticas.',
   src:'<b>Fonte:</b> Scopus (Elsevier). Contagem por país da filiação institucional do primeiro autor.',
-  cols:[['C1A<br><small>dimensionamento</small>',r=>r.s1[0],r=>nf(r.s1[0],0)],['C1B<br><small>mec.-empírico</small>',r=>r.s1[1],r=>nf(r.s1[1],0)],['C1C<br><small>propriedades</small>',r=>r.s1[2],r=>nf(r.s1[2],0)],['C1A norm.',r=>r.n1[0],r=>v2(r.n1[0])],['C1B norm.',r=>r.n1[1],r=>v2(r.n1[1])],['C1C norm.',r=>r.n1[2],r=>v2(r.n1[2])]],
+  cols:[['C1A<br><small>dimensionamento</small>',r=>r.s1[0],r=>nf(r.s1[0],0)],['C1B<br><small>mec.-empírico</small>',r=>r.s1[1],r=>nf(r.s1[1],0)],['C1C<br><small>propriedades</small>',r=>r.s1[2],r=>nf(r.s1[2],0)],['C1A norm.<br><small>no cont.</small>',r=>r.n1[0],r=>v2(r.n1[0])],['C1B norm.<br><small>no cont.</small>',r=>r.n1[1],r=>v2(r.n1[1])],['C1C norm.<br><small>no cont.</small>',r=>r.n1[2],r=>v2(r.n1[2])]],
   tipx:r=>`<div class="r"><span>Artigos C1A / C1B / C1C</span><span>${r.s1.join(' / ')}</span></div>`},
  c2:{i:1,code:'C2',title:'Densidade da malha rodoviária pavimentada',
   fin:'Representa a presença territorial de infraestrutura rodoviária pavimentada: quilômetros de vias pavimentadas para cada 1.000 km² de território.',
@@ -585,32 +588,32 @@ const NORMNOTE=()=>NORM==='cont'?`<div class="warn"><b>Normalização por contin
 /* ---------- montagem de uma aba de critério ---------- */
 function filterBar(t){return`<div class="filt" data-t="${t}"><span class="lbl">Continente:</span><button data-k="" aria-pressed="${!CF[t]}">Todos</button>${CONTS.map(k=>`<button data-k="${k}" aria-pressed="${CF[t]===k}">${k}</button>`).join('')}</div>`}
 function scaleHtml(lbl){return`<span>0</span><i style="background:${rampCss()}"></i><span>10 · ${lbl}</span><span class="nd"><span style="background:${isDark()?'rgb(58,54,50)':'rgb(208,203,196)'}"></span>sem dado / fora da lista</span>`}
-function critTab(t){const C=CRIT[t],i=C.i,box=document.querySelector(`#t-${t} .gen`),f=CF[t];
- const L=R.filter(r=>!f||r.k===f),S=[...L].sort((a,b)=>b.cs[i]-a.cs[i]),br=BYISO.BRA,avg=L.reduce((a,r)=>a+r.cs[i],0)/L.length;
+function critTab(t){const C=CRIT[t],i=C.i,box=document.querySelector(`#t-${t} .gen`),f=CF[t],sc=r=>f?r.cc[i]:r.cw[i],dual=i<2;
+ const L=R.filter(r=>!f||r.k===f),S=[...L].sort((a,b)=>dual&&!f?a.rgc[i]-b.rgc[i]:sc(b)-sc(a)),SL=t==='c4'?S.filter(r=>r.iso!=='BRA'):S,br=BYISO.BRA,avg=L.reduce((a,r)=>a+sc(r),0)/L.length;
  const nd=t==='c3'?L.filter(r=>r.nd3).length:t==='c2'?L.filter(r=>r.nd2).length:0;
  box.innerHTML=`<div class="thead"><div><span class="chip">${C.code}</span><h2>${C.title}</h2><p>${C.fin}</p></div><div class="src">${C.src}</div></div>
  <div class="kpis"><div class="kpi"><div class="l">Países avaliados${f?' · '+esc(f):''}</div><div class="v">${L.length}</div><div class="s">${nd?`${nd} sem dado (contam como 0)`:'todos com dado'}</div></div>
- <div class="kpi"><div class="l">Maior nota</div><div class="v">${v2(S[0].cs[i])}</div><div class="s">${esc(S[0].n)}</div></div>
- <div class="kpi br"><div class="l">Brasil</div><div class="v">${v2(br.cs[i])}</div><div class="s">${br.rgc[i]}º de ${R.length} no mundo · ${br.rkc[i]}º na América do Sul</div></div>
+ <div class="kpi"><div class="l">${f?'Maior nota no continente':'Líder mundial'}${dual&&!f?' (dados brutos)':''}</div><div class="v">${dual&&!f?(i===0?nf(SL[0].tot,0):nf(SL[0].D,0)):v2(sc(SL[0]))}</div><div class="s">${esc(SL[0].n)}${dual&&!f?(i===0?' · artigos (C1A + C1B + C1C)':' · km por 1.000 km²'):''}${t==='c4'?' · sem contar o Brasil':''}</div></div>
+ <div class="kpi br"><div class="l">Brasil</div><div class="v">${dual&&!f?(i===0?nf(br.tot,0):nf(br.D,1)):v2(sc(br))}</div><div class="s">${t==='c4'?'<b>referência: IAC = 100%</b>':`<b>${br.rgc[i]}º de ${R.length} no mundo</b>`}${i===0?` · ${nf(br.tot,0)} artigos`:i===1?` · ${nf(br.D,1)} km/1.000 km²`:''} · ${br.rkc[i]}º na América do Sul${dual?` (nota ${v2(br.cc[i])} no continente)`:''}</div></div>
  <div class="kpi"><div class="l">Média${f?' em '+esc(f):' mundial'}</div><div class="v">${v2(avg)}</div><div class="s">nota de 0 a 10</div></div></div>
  ${filterBar(t)}
- <div class="g2"><div class="card mapcard"><div class="mslot"></div><div class="scale">${scaleHtml(C.code)}</div></div>
- <div class="card top10"><h3>Maiores notas ${f?'— '+esc(f):'no mundo'}</h3>${S.slice(0,10).map((r,j)=>`<div class="trow ${r.iso==='BRA'?'isbr':''}" data-iso="${r.iso}"><span class="rk">${j+1}</span><span class="nm">${esc(r.n)}</span><b>${v2(r.cs[i])}</b><span class="bar"><i style="width:${r.cs[i]*10}%"></i></span></div>`).join('')}
- ${S.slice(0,10).includes(br)||(f&&f!=='América do Sul')?'':`<div class="trow isbr" data-iso="BRA" style="border-top:1px dashed var(--rule);margin-top:4px"><span class="rk">${S.indexOf(br)+1}</span><span class="nm">Brasil</span><b>${v2(br.cs[i])}</b><span class="bar"><i style="width:${br.cs[i]*10}%"></i></span></div>`}</div></div>
+ <div class="g2"><div class="card mapcard"><div class="mslot"></div><div class="scale">${dual&&!f?`<span>último</span><i style="background:${rampCss()}"></i><span>1º no mundo · cor pela posição no ranking pelos dados brutos</span>`:scaleHtml(C.code)}</div></div>
+ <div class="card top10"><h3>${f?'Maiores notas — '+esc(f):dual?'Ranking mundial (dados brutos)':'Maiores notas no mundo'}</h3>${S.slice(0,10).map((r,j)=>`<div class="trow ${r.iso==='BRA'?'isbr':''}" data-iso="${r.iso}"><span class="rk">${j+1}</span><span class="nm">${esc(r.n)}</span><b>${dual&&!f?(i===0?nf(r.tot,0):nf(r.D,0)):v2(sc(r))}</b><span class="bar"><i style="width:${sc(r)*10}%"></i></span></div>`).join('')}
+ ${S.slice(0,10).includes(br)||(f&&f!=='América do Sul')?'':`<div class="trow isbr" data-iso="BRA" style="border-top:1px dashed var(--rule);margin-top:4px"><span class="rk">${S.indexOf(br)+1}</span><span class="nm">Brasil</span><b>${dual&&!f?(i===0?nf(br.tot,0):nf(br.D,0)):v2(sc(br))}</b><span class="bar"><i style="width:${sc(br)*10}%"></i></span></div>`}</div></div>
  ${t==='c3'?'<div class="card sec sc"><div class="tbar"><h3>Conectividade × qualidade percebida</h3><span class="lgd">Linhas tracejadas: mesma nota C3. Países sem dado não aparecem.</span></div><div id="sc3"></div></div>':''}
  <div class="card sec"><div class="tbar"><h3>Tabela ${C.code}${f?' — '+esc(f):''}</h3><input type="search" class="q" placeholder="Buscar país…" aria-label="Buscar país"></div><div class="tscroll"><table class="tt"></table></div></div>
  <div class="card method">${METHOD[t]}${t==='c1'||t==='c2'?NORMNOTE():''}${t==='c3'&&nd?`<div class="warn"><b>${R.filter(r=>r.nd3).length} países não aparecem no relatório do WEF 2019</b> (por exemplo, Guiana, Suriname, Cuba e os países insulares da Oceania). Na planilha eles estão com R = 0 e Q = 0 e por isso recebem C3 = 0.</div>`:''}</div>`;
- mountMap(box.querySelector('.mslot'),{val:r=>t==='c3'&&r.nd3?null:r.cs[i],dim:f?r=>r.k!==f:null,br:false,
-  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>Nota ${C.code}</span><span>${v2(r.cs[i])}</span></div>${C.tipx(r)}<div class="r"><span>Posição</span><span>${r.rkc[i]}º no continente · ${r.rgc[i]}º no mundo</span></div>`,
+ mountMap(box.querySelector('.mslot'),{val:r=>t==='c3'&&r.nd3?null:dual&&!f?10*(1-(r.rgc[i]-1)/(R.length-1)):sc(r),dim:f?r=>r.k!==f:null,br:false,
+  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>Nota ${C.code}</span><span>${v2(sc(r))}</span></div>${C.tipx(r)}<div class="r"><span>Posição</span><span>${r.rkc[i]}º no continente · ${r.rgc[i]}º no mundo</span></div>`,
   click:r=>{const tr=box.querySelector(`tr[data-iso="${r.iso}"]`);if(tr){tr.scrollIntoView({block:'nearest',behavior:'smooth'});tr.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1200})}}});
  table(t,box);if(t==='c3')scatter(box,f)}
-function table(t,box){const C=CRIT[t],i=C.i,f=CF[t],q=(box.querySelector('.q')?.value||'').trim().toLowerCase();
- const cols=[['# no<br>cont.',r=>r.rkc[i],r=>r.rkc[i],'num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':''}${(t==='c3'&&r.nd3)||(t==='c2'&&r.nd2)?'<span class="tag nd">sem dado</span>':''}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...C.cols.map(c=>[c[0],c[1],c[2],'num']),[`<b>${C.code}</b><br><small>nota 0–10</small>`,r=>r.cs[i],r=>`<span class="mini"><i style="width:${r.cs[i]*10}%"></i></span><b>${v2(r.cs[i])}</b>`,'num bn']];
- const s=SORT[t]||(SORT[t]={c:cols.length-1,d:-1});
+function table(t,box){const C=CRIT[t],i=C.i,f=CF[t],sc=r=>f?r.cc[i]:r.cw[i],dual=i<2,q=(box.querySelector('.q')?.value||'').trim().toLowerCase();
+ const cols=[['# no<br>mundo',r=>r.rgc[i],r=>r.rgc[i],'num'],['# no<br>cont.',r=>r.rkc[i],r=>r.rkc[i],'num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':''}${(t==='c3'&&r.nd3)||(t==='c2'&&r.nd2)?'<span class="tag nd">sem dado</span>':''}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...C.cols.map(c=>[c[0],c[1],c[2],'num']),...(i===0?[['Total de<br>artigos',r=>r.tot,r=>`<b>${nf(r.tot,0)}</b>`,'num']]:[]),...(dual?[[`${C.code} mundial<br><small>máx. do mundo = 10</small>`,r=>r.cw[i],r=>v2(r.cw[i]),'num']]:[]),[dual?`<b>${C.code} planilha</b><br><small>máx. do continente = 10</small>`:`<b>${C.code}</b><br><small>nota 0–10</small>`,r=>dual?r.cc[i]:r.cs[i],r=>`<span class="mini"><i style="width:${(dual?r.cc[i]:r.cs[i])*10}%"></i></span><b>${v2(dual?r.cc[i]:r.cs[i])}</b>`,'num bn']];
+ const s=SORT[t]||(SORT[t]={c:0,d:1});
  let L=R.filter(r=>(!f||r.k===f)&&(!q||r.n.toLowerCase().includes(q)));
  L.sort((a,b)=>{const x=cols[s.c][1](a),y=cols[s.c][1](b);return s.d*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)});
  box.querySelector('.tt').innerHTML=`<thead><tr>${cols.map((c,j)=>`<th data-c="${j}" class="${c[3]||''}" style="white-space:normal">${c[0]}${s.c===j?(s.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr data-iso="${r.iso}" class="${r.iso==='BRA'?'br':''}">${cols.map(c=>`<td class="${c[3]||''}">${c[2](r)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}">Nenhum país encontrado.</td></tr>`}</tbody>`;
- box.querySelector('.tt thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const c=+th.dataset.c;s.d=s.c===c?-s.d:(c===1||c===2?1:-1);s.c=c;table(t,box)};
+ box.querySelector('.tt thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const c=+th.dataset.c;s.d=s.c===c?-s.d:(c<=3?1:-1);s.c=c;table(t,box)};
  box.querySelector('.tt tbody').onclick=e=>{const tr=e.target.closest('tr[data-iso]');if(tr)goIso(tr.dataset.iso)}}
 function scatter(box,f){const el=box.querySelector('#sc3'),P=R.filter(r=>!r.nd3),w=900,h=420,m={l:48,r:16,t:14,b:40};
  const X=v=>m.l+(v-20)/(100-20)*(w-m.l-m.r),Y=v=>h-m.b-(v-1)/(7-1)*(h-m.t-m.b);
