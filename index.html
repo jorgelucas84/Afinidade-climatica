@@ -508,16 +508,22 @@ SM.plate.innerHTML='<canvas width="3600" height="1800" aria-label="Mapa-múndi c
 SM.cv=SM.plate.querySelector('canvas');SM.ctx=SM.cv.getContext('2d');
 SM.scale=document.createElement('div');SM.scale.className='scale';
 let rowOf=[];
-function ramp(t){t=Math.max(0,Math.min(1,t));const S=isDark()?[[38,54,56],[56,120,118],[124,214,198],[214,250,232]]:[[226,240,236],[132,200,190],[24,128,132],[8,62,72]];const x=t*3,i=Math.min(2,Math.floor(x)),f=x-i;return S[i].map((v,j)=>Math.round(v+(S[i+1][j]-v)*f))}
-const rampCss=()=>`linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>`rgb(${ramp(t)})`).join(',')})`;
+function ramp(t){t=Math.max(0,Math.min(1,t));const S=isDark()?[[48,18,86],[150,38,110],[228,86,52],[250,176,50],[252,246,160]]:[[255,247,188],[254,200,90],[245,128,44],[214,46,40],[122,8,58]];const n=S.length-1,x=t*n,i=Math.min(n-1,Math.floor(x)),f=x-i;return S[i].map((v,j)=>Math.round(v+(S[i+1][j]-v)*f))}
+const rampCss=()=>`linear-gradient(90deg,${[0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>`rgb(${ramp(t)})`).join(',')})`;
 function smRender(){if(!KG)return;const{D,cls,cid}=KG,Wd=D.W,H=D.H,dark=isDark();
  const sea=dark?[15,14,13]:[246,244,240],nod=dark?[58,54,50]:[208,203,196],dim=dark?[36,34,31]:[232,228,222],bc=dark?[18,17,15]:[255,255,255],brc=[31,138,59];
  const pal=new Array(rowOf.length).fill(nod);
  rowOf.forEach((r,i)=>{if(!r)return;const v=SM.val(r);let c=v==null?nod:ramp(v/10);if(SM.dim&&SM.dim(r))c=dim;if(r.iso==='BRA'&&SM.br)c=brc;pal[i]=c});
+ const FL=[];if(SM.flag&&FLAGS){const fb=flagBoxes();rowOf.forEach((r,i)=>{if(r&&!(SM.dim&&SM.dim(r))&&FLAGS[r.iso]&&fb[i])FL[i]={d:FLAGS[r.iso],b:fb[i]}})}
  const im=SM.bctx.createImageData(Wd,H),o=im.data;
- for(let p=0;p<Wd*H;p++){const k=cls[p],q=p*4;let c;if(!k)c=sea;else{const n=cid[p];c=pal[n]||nod;const x=p%Wd;if((x<Wd-1&&cid[p+1]!==n&&cls[p+1])||(p+Wd<Wd*H&&cid[p+Wd]!==n&&cls[p+Wd]))c=bc}
+ for(let p=0;p<Wd*H;p++){const k=cls[p],q=p*4;let c;if(!k)c=sea;else{const n=cid[p];c=pal[n]||nod;const F=FL[n];if(F){const b=F.b,x=p%Wd,y=(p/Wd)|0,u=Math.min(119,Math.max(0,Math.floor((x-b[0])/(b[2]-b[0]+1)*120))),w=Math.min(89,Math.max(0,Math.floor((y-b[1])/(b[3]-b[1]+1)*90))),j=(w*120+u)*4;c=[F.d[j],F.d[j+1],F.d[j+2]]}const x=p%Wd;if((x<Wd-1&&cid[p+1]!==n&&cls[p+1])||(p+Wd<Wd*H&&cid[p+Wd]!==n&&cls[p+Wd]))c=bc}
   o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];o[q+3]=255}
  SM.bctx.putImageData(im,0,0);smDraw()}
+let FLAGS=null,FLAGP=null,FBOX=null;
+function loadFlags(){if(FLAGP)return FLAGP;FLAGP=fetch('bandeiras.json').then(r=>r.json()).then(async j=>{const o={};await Promise.all(Object.entries(j).map(([k,v])=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=120;c.height=90;const x=c.getContext('2d');x.drawImage(im,0,0,120,90);o[k]=x.getImageData(0,0,120,90).data;ok()};im.onerror=ok;im.src='data:image/png;base64,'+v})));FLAGS=o;return o}).catch(()=>null);return FLAGP}
+function flagBoxes(){if(FBOX)return FBOX;const{cls,cid}=KG,Wd=KG.D.W,H=KG.D.H,lim=[];rowOf.forEach((r,i)=>{if(!r)return;const b=r.iso==='USA'?[-125,50,-66,24]:BOX[r.k];lim[i]=[(b[0]+180)*10,(90-b[1])*10,(b[2]+180)*10,(90-b[3])*10]});
+ FBOX=[];for(let p=0;p<Wd*H;p++){if(!cls[p])continue;const n=cid[p],L=lim[n];if(!L)continue;const x=p%Wd,y=(p/Wd)|0;if(x<L[0]||x>L[2]||y<L[1]||y>L[3])continue;const b=FBOX[n];if(!b)FBOX[n]=[x,y,x,y];else{if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}}
+ rowOf.forEach((r,i)=>{if(r&&!FBOX[i]&&KG.BB[i])FBOX[i]=KG.BB[i]});return FBOX}
 function smClamp(){const V=SM.V;V.w=Math.min(3600,Math.max(24,V.w));V.h=V.w/2;V.x=Math.min(3600-V.w,Math.max(0,V.x));V.y=Math.min(1800-V.h,Math.max(0,V.y))}
 function smDraw(){if(!SM.buf)return;smClamp();const r=SM.cv.getBoundingClientRect().width||900,s=Math.min(2,devicePixelRatio||1),V=SM.V;
  SM.cv.width=Math.round(r*s);SM.cv.height=Math.round(r*s/2);SM.ctx.imageSmoothingEnabled=V.w>=2400;SM.ctx.drawImage(SM.buf,V.x,V.y,V.w,V.h,0,0,SM.cv.width,SM.cv.height)}
@@ -597,23 +603,24 @@ const NORMNOTE=()=>NORM==='cont'?`<div class="warn"><b>Normalização por contin
 
 /* ---------- montagem de uma aba de critério ---------- */
 function filterBar(t){return`<div class="filt" data-t="${t}"><span class="lbl">Continente:</span><button data-k="" aria-pressed="${!CF[t]}">Todos</button>${CONTS.map(k=>`<button data-k="${k}" aria-pressed="${CF[t]===k}">${k}</button>`).join('')}</div>`}
-function scaleHtml(lbl){return`<span>0</span><i style="background:${rampCss()}"></i><span>10 · ${lbl}</span><span class="nd"><span style="background:${isDark()?'rgb(58,54,50)':'rgb(208,203,196)'}"></span>sem dado / fora da lista</span>`}
+function scaleHtml(lbl,lo=0,hi=10){return`<span>${lbl} ${nf(lo,1)}</span><i style="background:${rampCss()}"></i><span>${nf(hi,1)}${lo>0||hi<10?' · cores ajustadas à faixa dos valores':''}</span><span class="nd"><span style="background:${isDark()?'rgb(58,54,50)':'rgb(208,203,196)'}"></span>sem dado / fora da lista</span>`}
 function critTab(t){const C=CRIT[t],i=C.i,box=document.querySelector(`#t-${t} .gen`),f=CF[t],sc=r=>f?r.cc[i]:r.cw[i],dual=i<2;
  const L=R.filter(r=>!f||r.k===f),S=[...L].sort((a,b)=>dual&&!f?a.rgc[i]-b.rgc[i]:sc(b)-sc(a)),SL=t==='c4'?S.filter(r=>r.iso!=='BRA'):S,br=BYISO.BRA,avg=L.reduce((a,r)=>a+sc(r),0)/L.length;
  const nd=t==='c3'?L.filter(r=>r.nd3).length:t==='c2'?L.filter(r=>r.nd2).length:0;
+ const VV=L.filter(r=>!(t==='c3'&&r.nd3)&&!(t==='c4'&&r.iso==='BRA')).map(sc),LO=dual?0:Math.floor(Math.min(...VV)),HI=dual?10:Math.ceil(Math.max(...VV)),sv=v=>HI>LO?10*(v-LO)/(HI-LO):v;
  box.innerHTML=`<div class="thead"><div><span class="chip">${C.code}</span><h2>${C.title}</h2><p>${C.fin}</p></div><div class="src">${C.src}</div></div>
  <div class="kpis"><div class="kpi"><div class="l">Países avaliados${f?' · '+esc(f):''}</div><div class="v">${L.length}</div><div class="s">${nd?`${nd} sem dado (contam como 0)`:'todos com dado'}</div></div>
  <div class="kpi"><div class="l">${f?'Maior nota no continente':'Líder mundial'}${dual&&!f?' (dados brutos)':''}</div><div class="v">${dual&&!f?(i===0?nf(SL[0].tot,0):nf(SL[0].D,0)):v2(sc(SL[0]))}</div><div class="s">${esc(SL[0].n)}${dual&&!f?(i===0?' · artigos (C1A + C1B + C1C)':' · km por 1.000 km²'):''}${t==='c4'?' · sem contar o Brasil':''}</div></div>
  <div class="kpi br"><div class="l">Brasil</div><div class="v">${dual&&!f?(i===0?nf(br.tot,0):nf(br.D,1)):v2(sc(br))}</div><div class="s">${t==='c4'?'<b>referência: IAC = 100%</b>':`<b>${br.rgc[i]}º de ${R.length} no mundo</b>`}${i===0?` · ${nf(br.tot,0)} artigos`:i===1?` · ${nf(br.D,1)} km/1.000 km²`:''} · ${br.rkc[i]}º na América do Sul${dual?` (nota ${v2(br.cc[i])} no continente)`:''}</div></div>
  <div class="kpi"><div class="l">Média${f?' em '+esc(f):' mundial'}</div><div class="v">${v2(avg)}</div><div class="s">nota de 0 a 10</div></div></div>
  ${filterBar(t)}
- <div class="g2"><div class="card mapcard"><div class="mslot"></div><div class="scale">${dual&&!f?`<span>último</span><i style="background:${rampCss()}"></i><span>1º no mundo · cor pela posição no ranking pelos dados brutos</span>`:scaleHtml(C.code)}</div></div>
+ <div class="g2"><div class="card mapcard"><div class="mslot"></div><div class="scale">${dual&&!f?`<span>último</span><i style="background:${rampCss()}"></i><span>1º no mundo · cor pela posição no ranking pelos dados brutos</span>`:scaleHtml(C.code,LO,HI)}</div></div>
  <div class="card top10"><h3>${f?'Maiores notas — '+esc(f):dual?'Ranking mundial (dados brutos)':'Maiores notas no mundo'}</h3>${S.slice(0,10).map((r,j)=>`<div class="trow ${r.iso==='BRA'?'isbr':''}" data-iso="${r.iso}"><span class="rk">${j+1}</span><span class="nm">${esc(r.n)}</span><b>${dual&&!f?(i===0?nf(r.tot,0):nf(r.D,0)):v2(sc(r))}</b><span class="bar"><i style="width:${sc(r)*10}%"></i></span></div>`).join('')}
  ${S.slice(0,10).includes(br)||(f&&f!=='América do Sul')?'':`<div class="trow isbr" data-iso="BRA" style="border-top:1px dashed var(--rule);margin-top:4px"><span class="rk">${S.indexOf(br)+1}</span><span class="nm">Brasil</span><b>${dual&&!f?(i===0?nf(br.tot,0):nf(br.D,0)):v2(sc(br))}</b><span class="bar"><i style="width:${sc(br)*10}%"></i></span></div>`}</div></div>
  ${t==='c3'?'<div class="card sec sc"><div class="tbar"><h3>Conectividade × qualidade percebida</h3><span class="lgd">Linhas tracejadas: mesma nota C3. Países sem dado não aparecem.</span></div><div id="sc3"></div></div>':''}
  <div class="card sec"><div class="tbar"><h3>Tabela ${C.code}${f?' — '+esc(f):''}</h3><input type="search" class="q" placeholder="Buscar país…" aria-label="Buscar país"></div><div class="tscroll"><table class="tt"></table></div></div>
  <div class="card method">${METHOD[t]}${t==='c1'||t==='c2'?NORMNOTE():''}${t==='c3'&&nd?`<div class="warn"><b>${R.filter(r=>r.nd3).length} países não aparecem no relatório do WEF 2019</b> (por exemplo, Guiana, Suriname, Cuba e os países insulares da Oceania). Na planilha eles estão com R = 0 e Q = 0 e por isso recebem C3 = 0.</div>`:''}</div>`;
- mountMap(box.querySelector('.mslot'),{val:r=>t==='c3'&&r.nd3?null:dual&&!f?10*(1-(r.rgc[i]-1)/(R.length-1)):sc(r),dim:f?r=>r.k!==f:null,br:false,
+ mountMap(box.querySelector('.mslot'),{val:r=>t==='c3'&&r.nd3?null:dual&&!f?10*(1-(r.rgc[i]-1)/(R.length-1)):sv(sc(r)),dim:f?r=>r.k!==f:null,br:false,
   tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>Nota ${C.code}</span><span>${v2(sc(r))}</span></div>${C.tipx(r)}<div class="r"><span>Posição</span><span>${r.rkc[i]}º no continente · ${r.rgc[i]}º no mundo</span></div>`,
   click:r=>{const tr=box.querySelector(`tr[data-iso="${r.iso}"]`);if(tr){tr.scrollIntoView({block:'nearest',behavior:'smooth'});tr.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1200})}}});
  table(t,box);if(t==='c3')scatter(box,f)}
@@ -640,7 +647,7 @@ function scatter(box,f){const el=box.querySelector('#sc3'),P=R.filter(r=>!r.nd3)
  el.innerHTML=s;
  el.onmousemove=e=>{const c=e.target.closest('circle');if(!c)return hideTip();const r=BYISO[c.dataset.iso];showTip(e,`<b>${esc(r.n)}</b><div class="r"><span>R</span><span>${nf(r.R,1)}</span></div><div class="r"><span>Q</span><span>${nf(r.Q,1)}</span></div><div class="r"><span>C3</span><span>${v2(r.c3)}</span></div>`)};
  el.onmouseleave=hideTip;el.onclick=e=>{const c=e.target.closest('circle');if(c)goIso(c.dataset.iso)}}
-function mountMap(slot,o){Object.assign(SM,o);slot.appendChild(SM.plate);SM.scaleKey=o;if(KG){smRender();smFitCont(CF[TAB()]||'')}}
+function mountMap(slot,o){SM.flag=false;Object.assign(SM,o);slot.appendChild(SM.plate);SM.scaleKey=o;if(KG){smRender();smFitCont(CF[TAB()]||'')}}
 
 /* ---------- aba Decisão ---------- */
 function decTab(){const box=$('#t-decisao .gen'),f=CF.decisao,tot=W.reduce((a,b)=>a+b,0)||1,SEL=R.filter(r=>r.sel);
@@ -661,7 +668,7 @@ function decTab(){const box=$('#t-decisao .gen'),f=CF.decisao,tot=W.reduce((a,b)
 function decDyn(){const box=$('#t-decisao .gen .dyn'),f=CF.decisao,SEL=R.filter(r=>r.sel),y=scrollY;
  box.innerHTML=`<div class="card hero"><div class="big">${SEL.length}<small>países escolhidos</small></div><div class="sgrp">${CONTS.map(k=>`<div><h4>${k}</h4>${SEL.filter(r=>r.k===k).sort((a,b)=>a.rk-b.rk).map(r=>`<span class="pill" data-iso="${r.iso}"><b>${nf(r.iqr,2)}</b>${esc(r.n)}</span>`).join('')}</div>`).join('')}</div></div>
  <div class="sec">${filterBar('decisao')}</div>
- <div class="card mapcard"><div class="mslot"></div><div class="scale"><span>IQR 0</span><i style="background:${rampCss()}"></i><span>${v2(Math.max(...R.map(r=>r.iqr)))} (maior IQR) · cor só nos escolhidos</span><span class="nd"><span style="background:${isDark()?'rgb(36,34,31)':'rgb(232,228,222)'};outline:1px solid var(--rule)"></span>não escolhido</span><span class="nd"><span style="background:#1f8a3b"></span>Brasil (referência)</span></div></div>
+ <div class="card mapcard"><div class="mslot"></div><div class="scale"><span>🏳️ Países escolhidos pintados com a sua bandeira (o Brasil, referência, também)</span><span class="nd"><span style="background:${isDark()?'rgb(36,34,31)':'rgb(232,228,222)'};outline:1px solid var(--rule)"></span>não escolhidos</span><span>· clique num país para ver as notas</span></div></div>
  <div class="lgd sec"><b style="color:var(--ink)">Barras:</b>${KN.map((n,i)=>`<span><span class="sw k${i+1}"></span>${n}</span>`).join('')}<span>· comprimento = contribuição ponderada de cada critério ao IQR</span></div>
  <div class="conts">${CONTS.filter(k=>!f||k===f).map(k=>contCard(k)).join('')}</div>
  <div class="card sec"><div class="tbar"><h3>Todos os países${f?' — '+esc(f):''}</h3><input type="search" class="q" placeholder="Buscar país…" aria-label="Buscar país"></div><div class="tscroll"><table class="tt"></table></div></div>
@@ -673,7 +680,8 @@ function decDyn(){const box=$('#t-decisao .gen .dyn'),f=CF.decisao,SEL=R.filter(
  <li>Os primeiros de cada continente (sem contar o Brasil) são escolhidos: ${CONTS.map(k=>`${k} ${NC[k]}`).join(', ')}. A Europa e a Ásia têm mais vagas porque concentram a maior parte da malha pavimentada e da produção científica; Oceania e América Central e Caribe têm poucos países elegíveis.</li></ol>
  <p class="note">Normalização atual de C1 e C2: <b>${NORM==='cont'?'por continente (o maior valor de cada continente vale 10), como na planilha':'mundial (o maior valor entre os 195 países vale 10)'}</b>. O relatório fala em “maior valor entre os países avaliados”.</p></div>`;
  const MX=Math.max(...R.map(r=>r.iqr));
- mountMap(box.querySelector('.mslot'),{val:r=>10*r.iqr/MX,dim:r=>!r.sel||(f&&r.k!==f),br:true,
+ if(!FLAGS)loadFlags().then(()=>{if(TAB()==='decisao'&&SM.flag)smRender()});
+ mountMap(box.querySelector('.mslot'),{flag:true,val:r=>10*r.iqr/MX,dim:r=>!(r.sel||r.iso==='BRA')||(f&&r.k!==f),br:false,
   tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>IQR</span><span>${v2(r.iqr)}</span></div>${KN.map((n,i)=>`<div class="r"><span>${n.split(' · ')[0]}</span><span>${v2(r.cs[i])}</span></div>`).join('')}<div class="r"><span>Posição no continente</span><span>${r.el?r.rk+'º':'fora (área pequena)'}</span></div>${r.iso==='BRA'?'<b style="color:#1f8a3b">Referência</b>':r.sel?'<b style="color:var(--acc)">✓ Escolhido</b>':''}`,
   click:r=>{const el=box.querySelector(`.crow[data-iso="${r.iso}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1400})}}});
  decTable(box);scrollTo(0,y)}
