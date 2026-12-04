@@ -3,15 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Climas de Köppen-Geiger</title>
+<title>Seleção de países · Banco de dados de misturas asfálticas · DNIT</title>
+<meta name="description" content="Critérios C1 a C4 e decisão dos países para o banco de dados de propriedades de misturas asfálticas (DNIT/IPR · UFC).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: atlas plate — precise, calm, the map does the talking.
-   IDEA: a printed climate atlas page with its key beside the plate.
-   PICTURE: the 1991–2020 Köppen-Geiger world map, full width, explorable.
-   COLOUR and TYPE: the official Köppen colours on stone paper; Schibsted Grotesk.
-   LAYOUT: title, controls in one row, map, then the grouped key and Brazil's profile. */
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#14120f,#ece8e2);--mute:light-dark(#5b5650,#a9a29a);--rule:light-dark(#cfcac2,#3a352f);--sea:light-dark(#f6f4f0,#0f0e0d);--acc:#c8371e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -108,12 +104,155 @@ td{padding:6px 8px;border-bottom:1px solid var(--rule)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 tr.br td{font-weight:700;background:light-dark(#fbecd9,#3a2a1a)}
 td .t{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--rule);vertical-align:middle;margin-right:8px;overflow:hidden}td .t i{display:block;height:100%}
+/* ===== Layout geral com abas ===== */
+:root{--acc:#0b6e74;--acc2:#c8371e;--hdr:light-dark(#0f2f3a,#0c1f26);--shadow:0 1px 2px #0000000d,0 6px 24px #0000000f;
+ --k1:#257de0;--k2:#f47230;--k3:#00b894;--k4:#f2a600}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05}}
+:root[data-theme=dark]{--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05}
+.top{background:var(--hdr);color:#eef5f4;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -10% -60% 40%;height:180%;background:radial-gradient(closest-side,#1d8f8f55,transparent);pointer-events:none}
+.top .in{max-width:1400px;margin:0 auto;padding:clamp(22px,3vw,40px) max(4vw,16px) 0;position:relative;z-index:1}
+.eyebrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#9fc7c4;margin-bottom:10px}
+.eyebrow b{color:#fff;background:#ffffff1a;border:1px solid #ffffff2a;border-radius:999px;padding:2px 10px;font-weight:600;letter-spacing:.06em}
+.top h1{color:#fff;font-size:clamp(26px,3.6vw,42px);max-width:30ch}
+.top .lead{color:#c4dbd9;max-width:78ch;margin:8px 0 20px}
+.thm{position:absolute;right:max(4vw,16px);top:clamp(18px,2.6vw,34px);font:inherit;font-size:14px;color:#dbe9e8;background:#ffffff14;border:1px solid #ffffff30;border-radius:999px;min-height:38px;padding:0 14px;cursor:pointer;z-index:2}
+.tabs{position:sticky;top:0;z-index:20;background:var(--hdr);box-shadow:0 1px 0 #ffffff14}
+.tabs .in{max-width:1400px;margin:0 auto;padding:0 max(4vw,16px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab-btn{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:12px 14px 14px;color:#a9c4c2;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-size:15px}
+.tab-btn:hover{color:#fff}
+.tab-btn[aria-selected=true]{color:#fff;border-bottom-color:#5fd3c6}
+.tab-btn:focus-visible{outline:2px solid #5fd3c6;outline-offset:-2px}
+.tab-btn .cd{font-weight:700;font-size:12px;border-radius:6px;padding:2px 7px;background:#ffffff1c;color:#fff}
+.tab-btn[aria-selected=true] .cd{background:#5fd3c6;color:#0f2f3a}
+.tab-btn.dec .cd{background:#f2a6002e;color:#ffd27a}.tab-btn.dec[aria-selected=true] .cd{background:#ffc54d;color:#3a2600}
+.tab-btn small{display:block;font-size:12px;color:#7fa3a0;margin-top:1px}.tab-btn[aria-selected=true] small{color:#b8dcd8}
+@media(max-width:760px){.tab-btn small{display:none}}
+.tab{display:none}.tab.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(18px,2.6vw,32px) max(4vw,16px) 48px}
+.card{box-shadow:var(--shadow)}
+.thead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.thead h2{font-size:clamp(22px,2.6vw,30px);margin:4px 0 6px;line-height:1.15}
+.thead p{margin:0;color:var(--mute);max-width:75ch}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:light-dark(#e2efed,#16302f);color:light-dark(#0b5d63,#7fd8cc)}
+.src{font-size:13px;color:var(--mute);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--panel);max-width:380px}
+.src b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow)}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:13px;color:var(--mute)}
+.kpi.br{border-color:#1f8a3b66;background:light-dark(#f1f8f2,#17241a)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.filt .lbl{font-weight:600;margin-right:4px;font-size:15px}
+.filt button{font:inherit;font-size:14px;min-height:38px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.filt button:hover{border-color:var(--ink)}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.g2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.g2{grid-template-columns:minmax(0,1fr)}}
+.mapcard{padding:10px}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.mapctl button{font:inherit;font-size:18px;width:38px;height:38px;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+.mapctl button.t{font-size:13px}
+.scale{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--mute);margin:10px 4px 2px}
+.scale i{display:block;height:10px;width:min(260px,50vw);border-radius:5px}
+.scale .nd{display:inline-flex;gap:6px;align-items:center}.scale .nd span{width:14px;height:10px;border-radius:3px;display:inline-block}
+.top10 h3{font-size:15px;margin:0 0 8px}
+.trow{display:grid;grid-template-columns:1.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px;padding:5px 4px;border-radius:7px;cursor:pointer}
+.trow:hover{background:var(--bg)}
+.trow .rk{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.trow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:-2px}
+.trow .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.trow b{text-align:right;font-variant-numeric:tabular-nums}
+.trow.isbr .nm{font-weight:700;color:#1f8a3b}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px;background:light-dark(#e6f3e8,#1d3322);color:#1f8a3b}
+.tag.nd{background:light-dark(#f4ece2,#352a1d);color:light-dark(#8a5a1f,#e0b47a)}
+.tag.ok{background:light-dark(#fff1cc,#3d2f0c);color:light-dark(#7a5300,#ffcf6b)}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tbar h3{margin:0;font-size:18px}
+.tbar input{font:inherit;font-size:15px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tscroll{max-height:560px;overflow:auto;border:1px solid var(--rule);border-radius:10px}
+.tscroll table th{background:var(--panel);z-index:1}
+td.bn{white-space:nowrap}
+td .mini{display:inline-block;width:56px;height:7px;border-radius:4px;background:var(--rule);vertical-align:middle;margin-right:8px;overflow:hidden}td .mini i{display:block;height:100%;background:var(--acc)}
+tr[data-iso]{cursor:pointer}tr[data-iso]:hover td{background:light-dark(#f3f1ed,#29251f)}
+.method{margin-top:16px}
+.method h3{font-size:18px;margin:0 0 8px}
+.method p,.method li{max-width:85ch}
+.eqb{display:block;width:fit-content;max-width:100%;overflow-x:auto;font:600 16px/1.4 "Schibsted Grotesk",system-ui,sans-serif;background:var(--bg);border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:8px;padding:10px 16px;margin:10px 0}
+.eqb small{font-weight:400;color:var(--mute);margin-left:12px}
+.warn{border-left:4px solid #d28e05;background:light-dark(#fff8e6,#2d2510);padding:10px 14px;border-radius:8px;font-size:14px;margin:10px 0;max-width:95ch}
+.sec{margin-top:16px}
+.iac-scale{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.iac-scale span{font-size:13px;border-radius:8px;padding:4px 10px;border:1px solid var(--rule)}
+/* scatter */
+.sc svg{width:100%;height:auto;display:block;overflow:visible}
+.sc .ax{stroke:var(--rule)}.sc text{fill:var(--mute);font-size:12px;font-family:inherit}
+.sc .iso{stroke:var(--rule);stroke-dasharray:3 4}
+.sc circle{fill:var(--acc);fill-opacity:.55;stroke:var(--panel);stroke-width:1.5;cursor:pointer}
+.sc circle.f{fill:var(--mute);fill-opacity:.18}
+.sc circle.b{fill:#1f8a3b;fill-opacity:1;stroke-width:2}
+.sc circle:hover{stroke:var(--ink);stroke-width:2}
+.sc .lb{fill:var(--ink);font-weight:700;font-size:12px}
+/* decisão */
+.ctl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.wrow{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(0,2fr) 3.6em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.wrow input[type=range]{width:100%;accent-color:var(--acc)}
+.wrow b{text-align:right;font-variant-numeric:tabular-nums}
+.sw.k1{background:var(--k1)}.sw.k2{background:var(--k2)}.sw.k3{background:var(--k3)}.sw.k4{background:var(--k4)}
+.btnl{font:inherit;font-size:14px;min-height:38px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btnl:hover{border-color:var(--ink)}
+.opt{display:flex;flex-direction:column;gap:12px}
+.opt label{font-weight:600;font-size:14px}
+.opt .seg button{font-size:14px;min-height:40px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 24px;align-items:start;margin-top:16px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .big{font-size:64px;font-weight:700;line-height:1;color:var(--acc)}
+.hero .big small{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:6px}
+.sgrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 18px}
+.sgrp h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--rule);border-radius:999px;padding:3px 10px 3px 4px;margin:0 4px 4px 0;background:var(--bg);cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.pill b{font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.conts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:16px}
+.cc h3{font-size:17px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cc h3 small{font-size:13px;color:var(--mute);font-weight:400}
+.crow{display:grid;grid-template-columns:1.5em minmax(0,1fr) 3em;gap:2px 8px;align-items:center;padding:6px 6px;border-radius:8px;font-size:14px;cursor:pointer}
+.crow:hover{background:var(--bg)}
+.crow.sel{background:light-dark(#eaf5f4,#14292a);box-shadow:inset 3px 0 0 var(--acc)}
+.crow .rk{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.crow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow b{text-align:right;font-variant-numeric:tabular-nums}
+.stack{grid-column:2/4;display:flex;height:9px;gap:2px;background:transparent}
+.stack i{display:block;height:100%}
+.stack i:first-child{border-radius:4px 0 0 4px}.stack i:last-child{border-radius:0 4px 4px 0}
+.cc .more{font:inherit;font-size:13px;border:0;background:none;color:var(--acc);cursor:pointer;padding:6px;text-decoration:underline}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);align-items:center}
+.ftip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 16px #0003;display:none;max-width:280px;z-index:50}
+.ftip .r{display:flex;justify-content:space-between;gap:14px}.ftip .r span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.foot{border-top:1px solid var(--rule);margin-top:28px;padding-top:16px;font-size:13px;color:var(--mute)}
+.kx{margin-top:26px;padding-top:22px;border-top:2px solid var(--rule)}
+.kx>h2{font-size:24px;margin:0 0 4px}
+@media(max-width:700px){.thm{position:static;margin:0 0 12px}.wrow{grid-template-columns:minmax(0,1fr) 3.6em}.wrow input{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
-<div class="band">
-<h1>Os 30 climas de Köppen-Geiger no mundo</h1>
-<p class="sub">Mapa de 1991–2020 a partir do TIF de 1 km (Beck et al. 2023), agregado a 0,1°. Escolha um clima no seletor (ou na legenda) para ver só ele, na cor original; a tabela abaixo do mapa lista os países que o têm. Passe o mouse para ver o clima e o país de cada ponto. Na vista “Semelhança com o Brasil”, cada país tem a cor da sua nota na planilha.</p>
+<header class="top"><div class="in">
+<div class="eyebrow"><b>DNIT · IPR</b><span>Universidade Federal do Ceará · TED nº 106/2026</span></div>
+<h1>Seleção de países para o banco de dados de misturas asfálticas</h1>
+<p class="lead">Produto IV · Relatório Parcial IPR RP-001. Quatro critérios objetivos (produção científica, densidade da malha pavimentada, qualidade da infraestrutura e afinidade climática com o Brasil) são normalizados de 0 a 10 e combinados no Índice de Qualidade Rodoviária, que define os países a analisar.</p>
+<button class="thm" id="theme" type="button">◐ Tema: automático</button>
+</div></header>
+<nav class="tabs" role="tablist" aria-label="Critérios"><div class="in"><button class="tab-btn" role="tab" data-t="c1" aria-controls="t-c1" aria-selected="false"><span class="cd">C1</span><span>Produção científica<small>Scopus</small></span></button><button class="tab-btn" role="tab" data-t="c2" aria-controls="t-c2" aria-selected="false"><span class="cd">C2</span><span>Densidade da malha<small>km pavimentados / área</small></span></button><button class="tab-btn" role="tab" data-t="c3" aria-controls="t-c3" aria-selected="false"><span class="cd">C3</span><span>Qualidade da infraestrutura<small>WEF 2019</small></span></button><button class="tab-btn" role="tab" data-t="c4" aria-controls="t-c4" aria-selected="false"><span class="cd">C4</span><span>Afinidade climática<small>Köppen-Geiger</small></span></button><button class="tab-btn dec" role="tab" data-t="decisao" aria-controls="t-decisao" aria-selected="false"><span class="cd">IQR</span><span>Decisão final<small>países escolhidos</small></span></button></div></nav>
+<main>
+<section class="tab" id="t-c1" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
+<section class="tab" id="t-c2" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
+<section class="tab" id="t-c3" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
+<section class="tab" id="t-c4" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div>
+<div class="kx"><h2>Explorador dos climas de Köppen-Geiger</h2><p class="sub">Mapa de 1991–2020 a partir do TIF de 1 km (Beck et al. 2023), agregado a 0,1°. Escolha um clima no seletor (ou na legenda) para ver só ele, na cor original; a tabela abaixo do mapa lista os países que o têm. Na vista “Semelhança com o Brasil”, cada país tem a cor da sua semelhança calculada com os 30 climas.</p>
 <fieldset class="regs" id="regs" style="margin:0 0 12px"><legend class="sr" style="position:absolute;left:-9999px">Regiões a visualizar</legend></fieldset>
 <div class="bar">
  <div class="seg" role="group" aria-label="Camada">
@@ -229,7 +368,271 @@ td .t{display:inline-block;width:70px;height:8px;border-radius:4px;background:va
  <section class="card"><h2>Perfil do Brasil</h2><div id="br"></div>
  <p class="note">Porcentagem da área do território. Veja “Sobre os dados”.</p></section>
 </div>
-</div>
+</div></div></section>
+<section class="tab" id="t-decisao" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
+</main>
+<footer class="wrap foot" style="padding-top:0;padding-bottom:28px">Fontes: Scopus (Elsevier); International Road Federation, <i>World Road Statistics</i>; World Economic Forum, <i>Global Competitiveness Report 2019</i>; Beck et al. (2023), <i>Scientific Data</i> 10, 724; Natural Earth. Dados da planilha “Seleção de países” (03/12/2026).</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const nf=(v,d=2)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CONTS=['América do Sul','América do Norte','América Central e Caribe','Europa','Ásia','Oceania','África'];
+const SHORT={'América do Sul':'Am. do Sul','América do Norte':'Am. do Norte','América Central e Caribe':'Am. Central e Caribe'};
+const BOX={'América do Sul':[-83,14,-33,-57],'América do Norte':[-170,75,-50,14],'América Central e Caribe':[-93,27,-59,7],'Europa':[-26,72,46,34],'Ásia':[25,56,150,-11],'Oceania':[110,12,180,-48],'África':[-19,38,53,-36]};
+const TABS=['c1','c2','c3','c4','decisao'];
+const KCOL=['var(--k1)','var(--k2)','var(--k3)','var(--k4)'];
+const KN=['C1 · Produção científica','C2 · Densidade da malha','C3 · Qualidade da infraestrutura','C4 · Afinidade climática'];
+let R=[],BYISO={},NORM='cont',W=[25,25,25,25],NSEL=3,KG=null,ready=false;
+const CF={c1:'',c2:'',c3:'',c4:'',decisao:''};
+const SORT={};
+const tip=document.createElement('div');tip.className='ftip';document.body.appendChild(tip);
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';let x=e.clientX+14,y=e.clientY+14;const w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+const hideTip=()=>tip.style.display='none';
+
+/* ---------- tema ---------- */
+const thb=$('#theme'),TH=['auto','light','dark'],THN={auto:'◐ Tema: automático',light:'☀ Tema: claro',dark:'☾ Tema: escuro'};
+function setTheme(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;thb.textContent=THN[t];try{localStorage.setItem('tema',t)}catch(e){}}
+thb.onclick=()=>{const c=document.documentElement.dataset.theme||'auto';setTheme(TH[(TH.indexOf(c)+1)%3])};
+try{setTheme(localStorage.getItem('tema')||'auto')}catch(e){setTheme('auto')}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+
+/* ---------- abas ---------- */
+function curTab(){const h=decodeURIComponent(location.hash.slice(1));const t=h.split('/')[0];return TABS.includes(t)?t:null}
+window.TAB=()=>document.body.dataset.tab;
+function showTab(t,push){document.body.dataset.tab=t;
+ document.querySelectorAll('.tab-btn').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+ if(push&&curTab()!==t)history.pushState(null,'','#'+t);
+ if(ready)renderTab(t)}
+{const h=decodeURIComponent(location.hash.slice(1));
+ if(h&&!curTab()&&/^[a-z+-]+$/.test(h)&&h!=='mundo')history.replaceState(null,'','#c4/'+h); /* links antigos (#brasil+europa) */
+ else if(h==='mundo')history.replaceState(null,'','#c4')}
+showTab(curTab()||'c1',false);
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(!b)return;showTab(b.dataset.t,true);scrollTo({top:Math.min(scrollY,$('.tabs').offsetTop),behavior:'smooth'})});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=TABS.indexOf(TAB()),j=(i+(e.key==='ArrowRight'?1:4))%5;showTab(TABS[j],true);document.querySelector(`.tab-btn[data-t="${TABS[j]}"]`).focus()});
+addEventListener('hashchange',()=>{const t=curTab();if(t&&t!==TAB())showTab(t,false)});
+
+/* ---------- cálculo ---------- */
+function recompute(){
+ const g=r=>NORM==='cont'?r.k:'w',mx={};
+ R.forEach(r=>{const m=mx[g(r)]||(mx[g(r)]=[0,0,0,0]);r.s1.forEach((v,i)=>m[i]=Math.max(m[i],v));m[3]=Math.max(m[3],r.D)});
+ R.forEach(r=>{const m=mx[g(r)];r.n1=r.s1.map((v,i)=>m[i]?10*v/m[i]:0);r.c1=(r.n1[0]+r.n1[1]+r.n1[2])/3;r.c2=m[3]?10*r.D/m[3]:0;r.c3=0.03*r.R+r.Q;r.c4=r.IAC/10;r.cs=[r.c1,r.c2,r.c3,r.c4];r.nd3=!r.R&&!r.Q;r.nd2=!r.L});
+ const t=W.reduce((a,b)=>a+b,0)||1;
+ R.forEach(r=>{r.parts=r.cs.map((v,i)=>v*W[i]/t);r.iqr=r.parts.reduce((a,b)=>a+b,0);r.sel=false});
+ CONTS.forEach(k=>{const L=R.filter(r=>r.k===k).sort((a,b)=>b.iqr-a.iqr);L.forEach((r,i)=>r.rk=i+1);L.filter(r=>r.iso!=='BRA').slice(0,NSEL).forEach(r=>r.sel=true)});
+ [...R].sort((a,b)=>b.iqr-a.iqr).forEach((r,i)=>r.rg=i+1);
+ for(let i=0;i<4;i++){[...R].sort((a,b)=>b.cs[i]-a.cs[i]).forEach((r,j)=>(r.rgc||(r.rgc=[]))[i]=j+1);
+  CONTS.forEach(k=>R.filter(r=>r.k===k).sort((a,b)=>b.cs[i]-a.cs[i]).forEach((r,j)=>(r.rkc||(r.rkc=[]))[i]=j+1))}
+}
+
+/* ---------- mapa de notas (compartilhado entre as abas) ---------- */
+const SM={V:{x:0,y:0,w:3600,h:1800},val:null,tipf:null,dim:null,sel:null};
+SM.plate=document.createElement('div');SM.plate.className='plate';
+SM.plate.innerHTML='<canvas width="3600" height="1800" aria-label="Mapa-múndi colorido pela nota do critério"></canvas><div class="mapctl"><button data-z="in" aria-label="Aproximar">+</button><button data-z="out" aria-label="Afastar">−</button><button data-z="w" class="t" aria-label="Mundo inteiro" title="Mundo inteiro">⟲</button></div><div class="hint">Roda do mouse ou + / − para zoom · arraste para mover · clique num país para ver as notas</div><div id="sload" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)">Carregando o mapa…</div>';
+SM.cv=SM.plate.querySelector('canvas');SM.ctx=SM.cv.getContext('2d');
+SM.scale=document.createElement('div');SM.scale.className='scale';
+let rowOf=[];
+function ramp(t){t=Math.max(0,Math.min(1,t));const S=isDark()?[[38,54,56],[56,120,118],[124,214,198],[214,250,232]]:[[226,240,236],[132,200,190],[24,128,132],[8,62,72]];const x=t*3,i=Math.min(2,Math.floor(x)),f=x-i;return S[i].map((v,j)=>Math.round(v+(S[i+1][j]-v)*f))}
+const rampCss=()=>`linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>`rgb(${ramp(t)})`).join(',')})`;
+function smRender(){if(!KG)return;const{D,cls,cid}=KG,Wd=D.W,H=D.H,dark=isDark();
+ const sea=dark?[15,14,13]:[246,244,240],nod=dark?[58,54,50]:[208,203,196],dim=dark?[36,34,31]:[232,228,222],bc=dark?[18,17,15]:[255,255,255],brc=[31,138,59];
+ const pal=new Array(rowOf.length).fill(nod);
+ rowOf.forEach((r,i)=>{if(!r)return;const v=SM.val(r);let c=v==null?nod:ramp(v/10);if(SM.dim&&SM.dim(r))c=dim;if(r.iso==='BRA'&&SM.br)c=brc;pal[i]=c});
+ const im=SM.bctx.createImageData(Wd,H),o=im.data;
+ for(let p=0;p<Wd*H;p++){const k=cls[p],q=p*4;let c;if(!k)c=sea;else{const n=cid[p];c=pal[n]||nod;const x=p%Wd;if((x<Wd-1&&cid[p+1]!==n&&cls[p+1])||(p+Wd<Wd*H&&cid[p+Wd]!==n&&cls[p+Wd]))c=bc}
+  o[q]=c[0];o[q+1]=c[1];o[q+2]=c[2];o[q+3]=255}
+ SM.bctx.putImageData(im,0,0);smDraw()}
+function smClamp(){const V=SM.V;V.w=Math.min(3600,Math.max(24,V.w));V.h=V.w/2;V.x=Math.min(3600-V.w,Math.max(0,V.x));V.y=Math.min(1800-V.h,Math.max(0,V.y))}
+function smDraw(){if(!SM.buf)return;smClamp();const r=SM.cv.getBoundingClientRect().width||900,s=Math.min(2,devicePixelRatio||1),V=SM.V;
+ SM.cv.width=Math.round(r*s);SM.cv.height=Math.round(r*s/2);SM.ctx.imageSmoothingEnabled=V.w>=2400;SM.ctx.drawImage(SM.buf,V.x,V.y,V.w,V.h,0,0,SM.cv.width,SM.cv.height)}
+function smFit(x0,y0,x1,y1){const pw=(x1-x0)*.08+4,ph=(y1-y0)*.08+4;x0-=pw;x1+=pw;y0-=ph;y1+=ph;const w=Math.max(x1-x0,2*(y1-y0),24);SM.V={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w/4,w,h:w/2};smDraw()}
+function smFitCont(k){if(!k){SM.V={x:0,y:0,w:3600,h:1800};smDraw();return}const b=BOX[k];smFit((b[0]+180)*10,(90-b[1])*10,(b[2]+180)*10,(90-b[3])*10)}
+function smZoom(f,cx,cy){const V=SM.V;cx??=V.x+V.w/2;cy??=V.y+V.h/2;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.w*=f;V.h=V.w/2;smDraw()}
+function cidOfIso(iso){if(!KG)return null;for(const i in KG.D.countries){const c=KG.D.countries[i];if(c.iso===iso&&!/asiática/.test(c.n))return i}return null}
+function goIso(iso){const i=cidOfIso(iso),b=i&&KG.BB[i];if(!b)return;smFit(b[0],b[1],b[2]+1,b[3]+1);const pl=SM.plate.getBoundingClientRect();if(pl.top<60||pl.bottom>innerHeight)SM.plate.scrollIntoView({behavior:'smooth',block:'center'})}
+function smAt(e){const b=SM.cv.getBoundingClientRect(),V=SM.V;const x=Math.floor(V.x+(e.clientX-b.left)/b.width*V.w),y=Math.floor(V.y+(e.clientY-b.top)/b.height*V.h);return x>=0&&y>=0&&x<3600&&y<1800?{x,y,p:y*3600+x}:null}
+SM.cv.addEventListener('wheel',e=>{if(!KG)return;e.preventDefault();const b=SM.cv.getBoundingClientRect(),V=SM.V;smZoom(e.deltaY>0?1.25:.8,V.x+(e.clientX-b.left)/b.width*V.w,V.y+(e.clientY-b.top)/b.height*V.h)},{passive:false});
+let sdrag=null;
+SM.cv.addEventListener('pointerdown',e=>{sdrag={x:e.clientX,y:e.clientY,vx:SM.V.x,vy:SM.V.y,m:false};SM.cv.setPointerCapture(e.pointerId)});
+SM.cv.addEventListener('pointermove',e=>{if(sdrag){const dx=e.clientX-sdrag.x,dy=e.clientY-sdrag.y;if(Math.abs(dx)+Math.abs(dy)>3){sdrag.m=true;SM.cv.classList.add('drag');hideTip()}
+ if(sdrag.m){const k=SM.V.w/SM.cv.getBoundingClientRect().width;SM.V.x=sdrag.vx-dx*k;SM.V.y=sdrag.vy-dy*k;smDraw();return}}
+ if(!KG)return;const a=smAt(e);if(!a||!KG.cls[a.p]){hideTip();return}const n=KG.cid[a.p],r=rowOf[n],c=KG.D.countries[n];
+ showTip(e,r?SM.tipf(r):`<b>${esc(c?c.n:'—')}</b><br><span style="color:var(--mute)">Fora da lista de 195 países da planilha</span>`)});
+SM.cv.addEventListener('pointerup',e=>{const was=sdrag&&sdrag.m;sdrag=null;SM.cv.classList.remove('drag');if(was||!KG)return;const a=smAt(e);if(!a)return;const r=rowOf[KG.cid[a.p]];if(r&&SM.click)SM.click(r)});
+SM.cv.addEventListener('pointercancel',()=>{sdrag=null;SM.cv.classList.remove('drag')});
+SM.cv.addEventListener('mouseleave',hideTip);
+SM.cv.addEventListener('dblclick',e=>{const a=smAt(e);if(a&&KG.cid[a.p]){const b=KG.BB[KG.cid[a.p]];if(b)smFit(b[0],b[1],b[2]+1,b[3]+1)}});
+SM.plate.querySelector('.mapctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z==='in')smZoom(.6);else if(b.dataset.z==='out')smZoom(1/.6);else smFitCont(CF[TAB()]||'')});
+new ResizeObserver(()=>smDraw()).observe(SM.plate);
+new MutationObserver(()=>{if(ready){smRender();renderTab(TAB())}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>ready&&smRender());
+
+/* ---------- configuração de cada critério ---------- */
+const v2=v=>nf(v,2);
+const CRIT={
+ c1:{i:0,code:'C1',title:'Produção científica em dimensionamento de pavimentos',
+  fin:'Representa a relevância técnico-científica do país no tema: quanto o país publica sobre dimensionamento de pavimentos, métodos mecanístico-empíricos e propriedades de misturas asfálticas.',
+  src:'<b>Fonte:</b> Scopus (Elsevier). Contagem por país da filiação institucional do primeiro autor.',
+  cols:[['C1A<br><small>dimensionamento</small>',r=>r.s1[0],r=>nf(r.s1[0],0)],['C1B<br><small>mec.-empírico</small>',r=>r.s1[1],r=>nf(r.s1[1],0)],['C1C<br><small>propriedades</small>',r=>r.s1[2],r=>nf(r.s1[2],0)],['C1A norm.',r=>r.n1[0],r=>v2(r.n1[0])],['C1B norm.',r=>r.n1[1],r=>v2(r.n1[1])],['C1C norm.',r=>r.n1[2],r=>v2(r.n1[2])]],
+  tipx:r=>`<div class="r"><span>Artigos C1A / C1B / C1C</span><span>${r.s1.join(' / ')}</span></div>`},
+ c2:{i:1,code:'C2',title:'Densidade da malha rodoviária pavimentada',
+  fin:'Representa a presença territorial de infraestrutura rodoviária pavimentada: quilômetros de vias pavimentadas para cada 1.000 km² de território.',
+  src:'<b>Fontes:</b> International Road Federation (World Road Statistics) e CIA World Factbook (Brasil).',
+  cols:[['Extensão pavimentada<br><small>L (km)</small>',r=>r.L,r=>nf(r.L,0)],['Área<br><small>A (km²)</small>',r=>r.A,r=>nf(r.A,0)],['Densidade<br><small>km / 1.000 km²</small>',r=>r.D,r=>nf(r.D,1)]],
+  tipx:r=>`<div class="r"><span>Densidade</span><span>${nf(r.D,1)} km/1.000 km²</span></div>`},
+ c3:{i:2,code:'C3',title:'Qualidade da infraestrutura viária',
+  fin:'Representa a qualidade percebida da infraestrutura rodoviária, combinando a conectividade da rede (peso 30%) e a qualidade percebida das rodovias (peso 70%).',
+  src:'<b>Fonte:</b> World Economic Forum, <i>The Global Competitiveness Report 2019</i>, indicadores 2.01 e 2.02.',
+  cols:[['R: conectividade<br><small>0–100</small>',r=>r.nd3?-1:r.R,r=>r.nd3?'–':nf(r.R,1)],['Q: qualidade<br><small>1–7</small>',r=>r.nd3?-1:r.Q,r=>r.nd3?'–':nf(r.Q,1)]],
+  tipx:r=>r.nd3?'<div class="r"><span>Sem dado no relatório do WEF</span><span>conta 0</span></div>':`<div class="r"><span>R (conectividade)</span><span>${nf(r.R,1)}</span></div><div class="r"><span>Q (qualidade)</span><span>${nf(r.Q,1)}</span></div>`},
+ c4:{i:3,code:'C4',title:'Afinidade climática com o Brasil (Köppen-Geiger)',
+  fin:'Identifica países com distribuição de climas parecida com a do Brasil, porque temperatura, chuva e umidade governam o comportamento das misturas asfálticas.',
+  src:'<b>Fonte:</b> mapa Köppen-Geiger 1991–2020 de 1 km (Beck et al., 2023). Índice de Afinidade Climática (IAC).',
+  cols:['Af','Am','Aw','BSh','BWh','Cfa','Cfb','Cwa','Cwb'].map((k,j)=>[k+'<br><small>% do país</small>',r=>r.p4[j],r=>r.p4[j]?nf(r.p4[j],1):'<span style="color:var(--mute)">0</span>']).concat([['IAC<br><small>%</small>',r=>r.IAC,r=>nf(r.IAC,1)]]),
+  tipx:r=>`<div class="r"><span>IAC</span><span>${nf(r.IAC,1)}%</span></div><div class="r"><span>Afinidade</span><span>${iacTxt(r.IAC)}</span></div>`}
+};
+const iacTxt=v=>v<=20?'muito baixa':v<=40?'baixa':v<=60?'moderada':v<=80?'alta':'muito alta';
+const METHOD={
+ c1:`<h3>Como a nota C1 é calculada</h3>
+<p>A busca na Scopus é feita em três frentes, para não depender de uma única expressão:</p>
+<ul><li><b>C1A</b> – “asphalt pavement design”: dimensionamento de pavimentos asfálticos;</li>
+<li><b>C1B</b> – “mechanistic-empirical” AND “pavement”: métodos mecanístico-empíricos;</li>
+<li><b>C1C</b> – (“mechanical properties” OR “material properties” OR “dynamic modulus” OR “resilient modulus” OR stiffness OR “viscoelastic properties”) AND (“asphalt mixture(s)” OR “asphalt concrete” OR “bituminous mixture(s)”): propriedades dos materiais.</li></ul>
+<p>As três contagens têm ordens de grandeza diferentes, por isso cada uma é normalizada de 0 a 10 antes de entrar na média:</p>
+<span class="eqb">C1k,norm = 10 × C1k / máx(C1k), k ∈ {A, B, C}<small>Equação 1</small></span>
+<span class="eqb">C1 = (C1A,norm + C1B,norm + C1C,norm) / 3<small>Equação 2</small></span>`,
+ c2:`<h3>Como a nota C2 é calculada</h3>
+<p>A extensão pavimentada é dividida pela área do país, para não favorecer automaticamente os países grandes:</p>
+<span class="eqb">C2 = Dpav = (Lpav / A) × 1.000<small>Equação 3 · km por 1.000 km²</small></span>
+<span class="eqb">C2,norm = 10 × Dpav / máx(Dpav)<small>Equação 4</small></span>
+<p>É a densidade da rede <b>pavimentada</b>, diferente da densidade rodoviária total do Banco Mundial (que inclui vias de terra). A densidade nacional é uma média e pode esconder diferenças grandes dentro do país; por isso C2 é um indicador de contexto, não de qualidade do pavimento.</p>`,
+ c3:`<h3>Como a nota C3 é calculada</h3>
+<p>Combina dois indicadores do Fórum Econômico Mundial (2019): <b>Road connectivity</b> (2.01), de 0 a 100, com peso de 30%, e <b>Quality of road infrastructure</b> (2.02), de 1 a 7, obtido por pesquisa de opinião com executivos, com peso de 70%.</p>
+<span class="eqb">C3 = 0,03 × R + Q<small>Equação 5 · resultado de 0 a 10</small></span>
+<p>Mede a qualidade <b>percebida</b>, não uma avaliação técnica do estado dos pavimentos, mas é uma medida internacional padronizada.</p>`,
+ c4:`<h3>Como a nota C4 é calculada</h3>
+<p>Para cada um dos 9 climas que existem no Brasil, compara-se a % do território do país com a % do Brasil e fica-se com o menor valor (a parcela em comum). O IAC é a soma dessas parcelas:</p>
+<span class="eqb">IAC(X, BR) = Σk min(pX,k ; pBR,k)<small>Equação 6 · de 0% a 100%</small></span>
+<span class="eqb">C4,norm = IAC / 10<small>Equação 7 · um IAC de 50% vale 5,0</small></span>
+<div class="iac-scale"><span>0–20 · muito baixa</span><span>&gt;20–40 · baixa</span><span>&gt;40–60 · moderada</span><span>&gt;60–80 · alta</span><span>&gt;80–100 · muito alta</span></div>
+<p>O índice mede a composição climática do território, sem considerar onde cada clima fica dentro do país nem semelhanças parciais entre climas diferentes. O explorador abaixo usa os 30 climas e por isso a sua “Semelhança com o Brasil” pode diferir em décimos do IAC da planilha.</p>`
+};
+const NORMNOTE=()=>NORM==='cont'?`<div class="warn"><b>Normalização por continente (como na planilha):</b> o país com o maior valor <i>do seu continente</i> recebe 10. Por isso o Brasil e os EUA têm 10 em C1, cada um no seu continente. O relatório fala em “maior valor entre os países avaliados”; para ver a normalização mundial, mude a opção na aba <a href="#decisao">Decisão</a>.</div>`:`<div class="warn"><b>Normalização mundial:</b> o maior valor entre os 195 países recebe 10 (a planilha usa a normalização por continente; mude na aba <a href="#decisao">Decisão</a>).</div>`;
+
+/* ---------- montagem de uma aba de critério ---------- */
+function filterBar(t){return`<div class="filt" data-t="${t}"><span class="lbl">Continente:</span><button data-k="" aria-pressed="${!CF[t]}">Todos</button>${CONTS.map(k=>`<button data-k="${k}" aria-pressed="${CF[t]===k}">${k}</button>`).join('')}</div>`}
+function scaleHtml(lbl){return`<span>0</span><i style="background:${rampCss()}"></i><span>10 · ${lbl}</span><span class="nd"><span style="background:${isDark()?'rgb(58,54,50)':'rgb(208,203,196)'}"></span>sem dado / fora da lista</span>`}
+function critTab(t){const C=CRIT[t],i=C.i,box=document.querySelector(`#t-${t} .gen`),f=CF[t];
+ const L=R.filter(r=>!f||r.k===f),S=[...L].sort((a,b)=>b.cs[i]-a.cs[i]),br=BYISO.BRA,avg=L.reduce((a,r)=>a+r.cs[i],0)/L.length;
+ const nd=t==='c3'?L.filter(r=>r.nd3).length:t==='c2'?L.filter(r=>r.nd2).length:0;
+ box.innerHTML=`<div class="thead"><div><span class="chip">${C.code}</span><h2>${C.title}</h2><p>${C.fin}</p></div><div class="src">${C.src}</div></div>
+ <div class="kpis"><div class="kpi"><div class="l">Países avaliados${f?' · '+esc(f):''}</div><div class="v">${L.length}</div><div class="s">${nd?`${nd} sem dado (contam como 0)`:'todos com dado'}</div></div>
+ <div class="kpi"><div class="l">Maior nota</div><div class="v">${v2(S[0].cs[i])}</div><div class="s">${esc(S[0].n)}</div></div>
+ <div class="kpi br"><div class="l">Brasil</div><div class="v">${v2(br.cs[i])}</div><div class="s">${br.rgc[i]}º de ${R.length} no mundo · ${br.rkc[i]}º na América do Sul</div></div>
+ <div class="kpi"><div class="l">Média${f?' em '+esc(f):' mundial'}</div><div class="v">${v2(avg)}</div><div class="s">nota de 0 a 10</div></div></div>
+ ${filterBar(t)}
+ <div class="g2"><div class="card mapcard"><div class="mslot"></div><div class="scale">${scaleHtml(C.code)}</div></div>
+ <div class="card top10"><h3>Maiores notas ${f?'— '+esc(f):'no mundo'}</h3>${S.slice(0,10).map((r,j)=>`<div class="trow ${r.iso==='BRA'?'isbr':''}" data-iso="${r.iso}"><span class="rk">${j+1}</span><span class="nm">${esc(r.n)}</span><b>${v2(r.cs[i])}</b><span class="bar"><i style="width:${r.cs[i]*10}%"></i></span></div>`).join('')}
+ ${S.slice(0,10).includes(br)||(f&&f!=='América do Sul')?'':`<div class="trow isbr" data-iso="BRA" style="border-top:1px dashed var(--rule);margin-top:4px"><span class="rk">${S.indexOf(br)+1}</span><span class="nm">Brasil</span><b>${v2(br.cs[i])}</b><span class="bar"><i style="width:${br.cs[i]*10}%"></i></span></div>`}</div></div>
+ ${t==='c3'?'<div class="card sec sc"><div class="tbar"><h3>Conectividade × qualidade percebida</h3><span class="lgd">Linhas tracejadas: mesma nota C3. Países sem dado não aparecem.</span></div><div id="sc3"></div></div>':''}
+ <div class="card sec"><div class="tbar"><h3>Tabela ${C.code}${f?' — '+esc(f):''}</h3><input type="search" class="q" placeholder="Buscar país…" aria-label="Buscar país"></div><div class="tscroll"><table class="tt"></table></div></div>
+ <div class="card method">${METHOD[t]}${t==='c1'||t==='c2'?NORMNOTE():''}${t==='c3'&&nd?`<div class="warn"><b>${R.filter(r=>r.nd3).length} países não aparecem no relatório do WEF 2019</b> (por exemplo, Guiana, Suriname, Cuba e os países insulares da Oceania). Na planilha eles estão com R = 0 e Q = 0 e por isso recebem C3 = 0.</div>`:''}</div>`;
+ mountMap(box.querySelector('.mslot'),{val:r=>t==='c3'&&r.nd3?null:r.cs[i],dim:f?r=>r.k!==f:null,br:false,
+  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>Nota ${C.code}</span><span>${v2(r.cs[i])}</span></div>${C.tipx(r)}<div class="r"><span>Posição</span><span>${r.rkc[i]}º no continente · ${r.rgc[i]}º no mundo</span></div>`,
+  click:r=>{const tr=box.querySelector(`tr[data-iso="${r.iso}"]`);if(tr){tr.scrollIntoView({block:'nearest',behavior:'smooth'});tr.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1200})}}});
+ table(t,box);if(t==='c3')scatter(box,f)}
+function table(t,box){const C=CRIT[t],i=C.i,f=CF[t],q=(box.querySelector('.q')?.value||'').trim().toLowerCase();
+ const cols=[['# no<br>cont.',r=>r.rkc[i],r=>r.rkc[i],'num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':''}${(t==='c3'&&r.nd3)||(t==='c2'&&r.nd2)?'<span class="tag nd">sem dado</span>':''}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...C.cols.map(c=>[c[0],c[1],c[2],'num']),[`<b>${C.code}</b><br><small>nota 0–10</small>`,r=>r.cs[i],r=>`<span class="mini"><i style="width:${r.cs[i]*10}%"></i></span><b>${v2(r.cs[i])}</b>`,'num bn']];
+ const s=SORT[t]||(SORT[t]={c:cols.length-1,d:-1});
+ let L=R.filter(r=>(!f||r.k===f)&&(!q||r.n.toLowerCase().includes(q)));
+ L.sort((a,b)=>{const x=cols[s.c][1](a),y=cols[s.c][1](b);return s.d*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)});
+ box.querySelector('.tt').innerHTML=`<thead><tr>${cols.map((c,j)=>`<th data-c="${j}" class="${c[3]||''}" style="white-space:normal">${c[0]}${s.c===j?(s.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr data-iso="${r.iso}" class="${r.iso==='BRA'?'br':''}">${cols.map(c=>`<td class="${c[3]||''}">${c[2](r)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}">Nenhum país encontrado.</td></tr>`}</tbody>`;
+ box.querySelector('.tt thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const c=+th.dataset.c;s.d=s.c===c?-s.d:(c===1||c===2?1:-1);s.c=c;table(t,box)};
+ box.querySelector('.tt tbody').onclick=e=>{const tr=e.target.closest('tr[data-iso]');if(tr)goIso(tr.dataset.iso)}}
+function scatter(box,f){const el=box.querySelector('#sc3'),P=R.filter(r=>!r.nd3),w=900,h=420,m={l:48,r:16,t:14,b:40};
+ const X=v=>m.l+(v-20)/(100-20)*(w-m.l-m.r),Y=v=>h-m.b-(v-1)/(7-1)*(h-m.t-m.b);
+ let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico de dispersão: conectividade R no eixo horizontal, qualidade Q no eixo vertical">`;
+ for(let v=20;v<=100;v+=10)s+=`<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${h-m.b}" stroke-opacity=".5"/><text x="${X(v)}" y="${h-m.b+18}" text-anchor="middle">${v}</text>`;
+ for(let v=1;v<=7;v++)s+=`<line class="ax" x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke-opacity=".5"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ [5,6,7,8,9].forEach(c=>{const r0=20,r1=100,q0=c-.03*r0,q1=c-.03*r1;const a=q0>7?[(c-7)/.03,7]:[r0,q0],b=q1<1?[(c-1)/.03,1]:[r1,q1];
+  if(a[0]<b[0])s+=`<line class="iso" x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"/><text x="${X(a[0])+4}" y="${Y(a[1])+14}">C3 = ${c}</text>`});
+ s+=`<text x="${(w+m.l)/2}" y="${h-4}" text-anchor="middle">R · conectividade da rede (0–100)</text><text transform="translate(12 ${(h-m.b+m.t)/2}) rotate(-90)" text-anchor="middle">Q · qualidade percebida (1–7)</text>`;
+ const ord=[...P].sort((a,b)=>(a.iso==='BRA')-(b.iso==='BRA')||((f?a.k===f:1)-(f?b.k===f:1)));
+ s+=ord.map(r=>`<circle data-iso="${r.iso}" class="${r.iso==='BRA'?'b':f&&r.k!==f?'f':''}" cx="${X(Math.max(20,r.R)).toFixed(1)}" cy="${Y(r.Q).toFixed(1)}" r="${r.iso==='BRA'?7:5}"/>`).join('');
+ const lab=[BYISO.BRA,...(f?P.filter(r=>r.k===f):P).sort((a,b)=>b.c3-a.c3).slice(0,3)];
+ s+=lab.map(r=>`<text class="lb" x="${X(Math.max(20,r.R))+9}" y="${Y(r.Q)+4}">${esc(r.n)}</text>`).join('')+'</svg>';
+ el.innerHTML=s;
+ el.onmousemove=e=>{const c=e.target.closest('circle');if(!c)return hideTip();const r=BYISO[c.dataset.iso];showTip(e,`<b>${esc(r.n)}</b><div class="r"><span>R</span><span>${nf(r.R,1)}</span></div><div class="r"><span>Q</span><span>${nf(r.Q,1)}</span></div><div class="r"><span>C3</span><span>${v2(r.c3)}</span></div>`)};
+ el.onmouseleave=hideTip;el.onclick=e=>{const c=e.target.closest('circle');if(c)goIso(c.dataset.iso)}}
+function mountMap(slot,o){Object.assign(SM,o);slot.appendChild(SM.plate);SM.scaleKey=o;if(KG){smRender();smFitCont(CF[TAB()]||'')}}
+
+/* ---------- aba Decisão ---------- */
+function decTab(){const box=$('#t-decisao .gen'),f=CF.decisao,tot=W.reduce((a,b)=>a+b,0)||1,SEL=R.filter(r=>r.sel);
+ const wp=W.map(w=>100*w/tot);
+ box.innerHTML=`<div class="thead"><div><span class="chip" style="background:light-dark(#fff1cc,#3d2f0c);color:light-dark(#7a5300,#ffcf6b)">Decisão</span><h2>Índice de Qualidade Rodoviária (IQR) e países escolhidos</h2><p>As quatro notas (0 a 10) são combinadas numa média ponderada. Em cada continente, os países com maior IQR são escolhidos para o banco de dados. O Brasil é a referência e não entra na contagem.</p></div><div class="src"><span class="eqb" style="margin:0">IQR = 0,25 × (C1 + C2 + C3 + C4)<small>Equação 8</small></span></div></div>
+ <div class="card ctl"><div><h3 style="margin:0 0 6px;font-size:16px">Pesos dos critérios</h3>
+ ${W.map((w,i)=>`<div class="wrow"><label for="w${i}"><span class="sw k${i+1}"></span>${KN[i]}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${w}" data-i="${i}"><b>${nf(wp[i],0)}%</b></div>`).join('')}
+ <button class="btnl" id="weq" style="margin-top:6px">Pesos iguais (25% cada, como no relatório)</button></div>
+ <div class="opt"><div><label for="nsel">Países escolhidos por continente</label><br><select id="nsel">${[1,2,3,4,5,6,8,10].map(n=>`<option ${n===NSEL?'selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label>Normalização de C1 e C2</label><br><div class="seg" role="group" aria-label="Normalização"><button data-n="cont" aria-pressed="${NORM==='cont'}">Por continente (planilha)</button><button data-n="w" aria-pressed="${NORM==='w'}">Mundial</button></div></div></div></div>
+ <div class="dyn"></div>`;
+ decDyn();
+ box.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{W[+el.dataset.i]=+el.value;const t=W.reduce((a,b)=>a+b,0)||1;box.querySelectorAll('.wrow b').forEach((b,i)=>b.textContent=nf(100*W[i]/t,0)+'%');clearTimeout(decTab.t);decTab.t=setTimeout(()=>{recompute();decRefresh()},120)});
+ $('#weq').onclick=()=>{W=[25,25,25,25];recompute();decTab()};
+ $('#nsel').onchange=e=>{NSEL=+e.target.value;recompute();decTab()};
+ box.querySelector('.ctl .seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;NORM=b.dataset.n;recompute();decTab()}}
+function decDyn(){const box=$('#t-decisao .gen .dyn'),f=CF.decisao,SEL=R.filter(r=>r.sel),y=scrollY;
+ box.innerHTML=`<div class="card hero"><div class="big">${SEL.length}<small>países escolhidos</small></div><div class="sgrp">${CONTS.map(k=>`<div><h4>${k}</h4>${SEL.filter(r=>r.k===k).sort((a,b)=>a.rk-b.rk).map(r=>`<span class="pill" data-iso="${r.iso}"><b>${nf(r.iqr,2)}</b>${esc(r.n)}</span>`).join('')}</div>`).join('')}</div></div>
+ <div class="sec">${filterBar('decisao')}</div>
+ <div class="card mapcard"><div class="mslot"></div><div class="scale"><span>IQR 0</span><i style="background:${rampCss()}"></i><span>${v2(Math.max(...R.map(r=>r.iqr)))} (maior IQR) · cor só nos escolhidos</span><span class="nd"><span style="background:${isDark()?'rgb(36,34,31)':'rgb(232,228,222)'};outline:1px solid var(--rule)"></span>não escolhido</span><span class="nd"><span style="background:#1f8a3b"></span>Brasil (referência)</span></div></div>
+ <div class="lgd sec"><b style="color:var(--ink)">Barras:</b>${KN.map((n,i)=>`<span><span class="sw k${i+1}"></span>${n}</span>`).join('')}<span>· comprimento = contribuição ponderada de cada critério ao IQR</span></div>
+ <div class="conts">${CONTS.filter(k=>!f||k===f).map(k=>contCard(k)).join('')}</div>
+ <div class="card sec"><div class="tbar"><h3>Todos os países${f?' — '+esc(f):''}</h3><input type="search" class="q" placeholder="Buscar país…" aria-label="Buscar país"></div><div class="tscroll"><table class="tt"></table></div></div>
+ <div class="card method"><h3>Como a decisão é tomada</h3>
+ <span class="eqb">IQR = w1·C1 + w2·C2 + w3·C3 + w4·C4,  com  w1 + w2 + w3 + w4 = 1<small>Equação 8 · no relatório, w = 0,25 para todos</small></span>
+ <ol><li><b>C1</b> (Scopus), <b>C2</b> (IRF) e <b>C4</b> (Köppen) são normalizados de 0 a 10; <b>C3</b> (WEF) já sai de 0 a 10 pela Equação 5.</li>
+ <li>Calcula-se o IQR de cada um dos ${R.length} países e ordena-se cada continente, como na aba “Ranking de Países” da planilha.</li>
+ <li>Os ${NSEL} primeiros de cada continente (sem contar o Brasil) são escolhidos; mude o número e os pesos acima para testar a sensibilidade da escolha.</li></ol>
+ <p class="note">Normalização atual de C1 e C2: <b>${NORM==='cont'?'por continente (o maior valor de cada continente vale 10), como na planilha':'mundial (o maior valor entre os 195 países vale 10)'}</b>. O relatório fala em “maior valor entre os países avaliados”.</p></div>`;
+ const MX=Math.max(...R.map(r=>r.iqr));
+ mountMap(box.querySelector('.mslot'),{val:r=>10*r.iqr/MX,dim:r=>!r.sel||(f&&r.k!==f),br:true,
+  tipf:r=>`<b>${esc(r.n)}</b> <span style="color:var(--mute)">· ${esc(r.k)}</span><div class="r"><span>IQR</span><span>${v2(r.iqr)}</span></div>${KN.map((n,i)=>`<div class="r"><span>${n.split(' · ')[0]}</span><span>${v2(r.cs[i])}</span></div>`).join('')}<div class="r"><span>Posição no continente</span><span>${r.rk}º</span></div>${r.iso==='BRA'?'<b style="color:#1f8a3b">Referência</b>':r.sel?'<b style="color:var(--acc)">✓ Escolhido</b>':''}`,
+  click:r=>{const el=box.querySelector(`.crow[data-iso="${r.iso}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.animate([{background:'#5fd3c655'},{background:'transparent'}],{duration:1400})}}});
+ decTable(box);scrollTo(0,y)}
+function decRefresh(){decDyn()}
+const OPEN={};
+function contCard(k){const L=R.filter(r=>r.k===k).sort((a,b)=>b.iqr-a.iqr),mx=Math.max(...R.map(r=>r.iqr)),n=OPEN[k]?L.length:Math.min(L.length,Math.max(8,NSEL+3));
+ return`<div class="card cc"><h3>${k}<small>${L.length} países</small></h3>${L.slice(0,n).map(r=>`<div class="crow ${r.sel?'sel':''}" data-iso="${r.iso}"><span class="rk">${r.rk}</span><span class="nm">${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓ escolhido</span>':''}${r.nd3?'<span class="tag nd" title="Sem dado de C3 no WEF 2019">sem C3</span>':''}</span><b>${v2(r.iqr)}</b><span class="stack">${r.parts.map((p,i)=>`<i style="width:${p/mx*100}%;background:${KCOL[i]}"></i>`).join('')}</span></div>`).join('')}
+ ${L.length>8?`<button class="more" data-k="${k}">${OPEN[k]?'Mostrar menos':`Mostrar os ${L.length}`}</button>`:''}</div>`}
+function decTable(box){const f=CF.decisao,q=(box.querySelector('.q')?.value||'').trim().toLowerCase();
+ const cols=[['# cont.',r=>r.rk,r=>r.rk,'num'],['País',r=>r.n,r=>`${esc(r.n)}${r.iso==='BRA'?'<span class="tag">referência</span>':r.sel?'<span class="tag ok">✓</span>':''}`],['Continente',r=>r.k,r=>esc(SHORT[r.k]||r.k)],...[0,1,2,3].map(i=>[`<span class="sw k${i+1}"></span>C${i+1}`,r=>r.cs[i],r=>v2(r.cs[i]),'num']),['<b>IQR</b>',r=>r.iqr,r=>`<span class="mini"><i style="width:${r.iqr*10}%"></i></span><b>${v2(r.iqr)}</b>`,'num bn'],['# mundo',r=>r.rg,r=>r.rg,'num']];
+ const s=SORT.decisao||(SORT.decisao={c:7,d:-1});
+ let L=R.filter(r=>(!f||r.k===f)&&(!q||r.n.toLowerCase().includes(q)));
+ L.sort((a,b)=>{const x=cols[s.c][1](a),y=cols[s.c][1](b);return s.d*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)});
+ box.querySelector('.tt').innerHTML=`<thead><tr>${cols.map((c,j)=>`<th data-c="${j}" class="${c[3]||''}">${c[0]}${s.c===j?(s.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr data-iso="${r.iso}" class="${r.iso==='BRA'?'br':''}">${cols.map(c=>`<td class="${c[3]||''}">${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ box.querySelector('.tt thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const c=+th.dataset.c;s.d=s.c===c?-s.d:(c===1||c===2||c===0||c===8?1:-1);s.c=c;decTable(box)};
+ box.querySelector('.tt tbody').onclick=e=>{const tr=e.target.closest('tr[data-iso]');if(tr)goIso(tr.dataset.iso)}}
+
+/* ---------- eventos comuns ---------- */
+document.addEventListener('click',e=>{
+ const fb=e.target.closest('.filt button');if(fb){const t=fb.closest('.filt').dataset.t;CF[t]=fb.dataset.k;t==='decisao'?decDyn():renderTab(t);return}
+ const m=e.target.closest('.cc .more');if(m){OPEN[m.dataset.k]=!OPEN[m.dataset.k];decRefresh();return}
+ const p=e.target.closest('.trow[data-iso],.pill[data-iso],.crow[data-iso]');if(p&&!e.target.closest('canvas'))goIso(p.dataset.iso)});
+document.addEventListener('input',e=>{if(!e.target.classList.contains('q'))return;const t=TAB(),box=document.querySelector(`#t-${t} .gen`);t==='decisao'?decTable(box):table(t,box)});
+document.addEventListener('mousemove',e=>{const s=e.target.closest('.stack i');if(!s)return;const row=s.closest('.crow'),r=BYISO[row.dataset.iso],i=[...s.parentNode.children].indexOf(s);showTip(e,`<b>${esc(r.n)}</b><div class="r"><span>${KN[i]}</span><span>${v2(r.cs[i])}</span></div><div class="r"><span>Contribuição ao IQR</span><span>${v2(r.parts[i])}</span></div>`)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.stack i'))hideTip()});
+
+function renderTab(t){if(!ready)return;if(t==='decisao')decTab();else critTab(t)}
+
+/* ---------- carregamento ---------- */
+fetch('criterios.json').then(r=>r.json()).then(d=>{R=d;R.forEach(r=>{BYISO[r.iso]=r});recompute();ready=true;renderTab(TAB())}).catch(()=>{document.querySelectorAll('.tab .gen').forEach(g=>g.innerHTML='<p class="warn">Não foi possível carregar criterios.json. Abra o site por um servidor (veja o README).</p>')});
+addEventListener('kgready',e=>{KG=e.detail;rowOf=[];const go=()=>{for(const i in KG.D.countries){const c=KG.D.countries[i];rowOf[i]=BYISO[c.iso]||null}
+ SM.buf=document.createElement('canvas');SM.buf.width=KG.D.W;SM.buf.height=KG.D.H;SM.bctx=SM.buf.getContext('2d');document.getElementById('sload')?.remove();
+ if(TAB()!=='c4'){smRender();smFitCont(CF[TAB()]||'')}};ready?go():setTimeout(function w(){ready?go():setTimeout(w,100)},100)});
+})();
+
+</script>
 <script>
 {
 const NM=[["Af","Floresta tropical"],["Am","Tropical de monção"],["Aw","Savana tropical"],["BWh","Deserto quente"],["BWk","Deserto frio"],["BSh","Semiárido quente (estepe)"],["BSk","Semiárido frio (estepe)"],["Csa","Mediterrâneo de verão quente"],["Csb","Mediterrâneo de verão ameno"],["Csc","Mediterrâneo de verão frio"],["Cwa","Subtropical úmido de inverno seco"],["Cwb","Subtropical de altitude (inverno seco)"],["Cwc","Subtropical de altitude frio (inverno seco)"],["Cfa","Subtropical úmido"],["Cfb","Oceânico temperado"],["Cfc","Oceânico subpolar"],["Dsa","Continental de verão seco e quente"],["Dsb","Continental de verão seco e ameno"],["Dsc","Subártico de verão seco"],["Dsd","Subártico de verão seco e inverno muito frio"],["Dwa","Continental de inverno seco e verão quente"],["Dwb","Continental de inverno seco e verão ameno"],["Dwc","Subártico de inverno seco"],["Dwd","Subártico de inverno seco e muito frio"],["Dfa","Continental úmido de verão quente"],["Dfb","Continental úmido de verão ameno"],["Dfc","Subártico (boreal)"],["Dfd","Subártico de inverno muito frio"],["ET","Tundra"],["EF","Calota de gelo"]];
@@ -323,7 +726,7 @@ function table(){const box=document.getElementById('tbl');if(!hl){box.hidden=tru
 document.getElementById('mClim').onclick=()=>setMode('clim');document.getElementById('mSem').onclick=()=>{hl=0;pick(0);setMode('sem')};
 function setSel(list,move=true){SEL=new Set(list.filter(c=>CONT.some(x=>x[0]===c)));
  document.querySelectorAll('#regs input[data-c]').forEach(i=>i.checked=SEL.has(i.dataset.c));
- const h=SEL.size?'#'+[...SEL].join('+'):'#mundo';if(location.hash!==h)history.replaceState(null,'',h);
+ if(window.TAB&&TAB()==='c4'){const h='#c4'+(SEL.size?'/'+[...SEL].join('+'):'');if(location.hash!==h)history.replaceState(null,'',h)}
  if(move){if(!SEL.size){V={x:0,y:0,w:3600,h:1800};draw()}else{let b=[1e9,1e9,-1e9,-1e9];const t=x=>(x+180)*10,u=y=>(90-y)*10;
   SEL.forEach(c=>{const q=c==='brasil'?BB[brId]:(r=>[t(r[0]),u(r[1]),t(r[2]),u(r[3])])(CONT.find(x=>x[0]===c)[2]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});fit(...b)}}
  document.getElementById('cz').value='';render();table();summary();states()}
@@ -419,8 +822,8 @@ document.getElementById('regs').insertAdjacentHTML('beforeend','<span class="lbl
 document.getElementById('regs').addEventListener('change',()=>setSel([...document.querySelectorAll('#regs input[data-c]:checked')].map(i=>i.dataset.c)));
 document.getElementById('rall').onclick=()=>setSel([]);
 document.getElementById('ronly').onclick=()=>{setSel(['brasil']);document.getElementById('regs').scrollIntoView({behavior:'smooth',block:'start'})};
-const fromHash=()=>setSel(decodeURIComponent(location.hash.slice(1)).split('+').filter(Boolean));
-addEventListener('hashchange',()=>D&&fromHash());
+const fromHash=()=>{const m=decodeURIComponent(location.hash.slice(1)).match(/^c4\/?(.*)$/);setSel(m?m[1].split('+').filter(Boolean):[],!!m)};
+addEventListener('hashchange',()=>D&&/^#c4/.test(location.hash)&&fromHash());
 document.getElementById('zbr').onclick=()=>goCountry(brId);
 document.getElementById('bord').onchange=e=>{borders=e.target.checked;render()};
 new ResizeObserver(()=>D&&draw()).observe(document.getElementById('plate'));
@@ -438,7 +841,7 @@ fetch('data.json').then(r=>r.json()).then(async d=>{D=d;COL=d.colors;
  for(let p=0;p<d.W*d.H;p++){const t=sid[p];if(!t)continue;const x=p%d.W,y=(p/d.W)|0,i=t-1,b=SB[i];if(!b)SB[i]=[x,y,x,y];else{if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}}
  document.getElementById('cz').innerHTML='<option value="">Zoom no país…</option>'+Object.entries(d.countries).filter(([i])=>BB[i]).sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt')).map(([i,c])=>`<option value="${i}">${esc(c.n)}</option>`).join('');
  const bp=d.countries[brId].p;setBRS(0.01);document.getElementById('br').innerHTML=NM.map(([c,n],i)=>[c,n,i,bp[i]]).filter(r=>r[3]>0).sort((x,y)=>y[3]-x[3]).map(([c,n,i,v])=>`<div class="row" title="${esc(n)}"><code>${c}</code><span class="t"><i style="width:${v}%;background:rgb(${COL[i]})"></i></span><span>${v.toFixed(1)}%</span></div>`).join('');
- document.getElementById('cs').innerHTML='<option value="0">Todos os climas</option><option value="-2" hidden>Comparação</option><option value="-1">★ Semelhantes ao Brasil (climas do Brasil)</option>'+NM.map(([c,n],i)=>`<option value="${i+1}">${c} – ${esc(n)}</option>`).join('');pick(1);fromHash();{const o=NM.map(([c,n],i)=>`<option value="${i+1}">${c} – ${esc(n)}</option>`).join('');document.getElementById('ca').innerHTML=o;document.getElementById('cb').innerHTML=o;document.getElementById('ca').value='14';document.getElementById('cb').value='4';compare()}document.getElementById('load').remove()}).catch(()=>{document.getElementById('load').textContent='Não foi possível carregar os dados do mapa.'});
+ document.getElementById('cs').innerHTML='<option value="0">Todos os climas</option><option value="-2" hidden>Comparação</option><option value="-1">★ Semelhantes ao Brasil (climas do Brasil)</option>'+NM.map(([c,n],i)=>`<option value="${i+1}">${c} – ${esc(n)}</option>`).join('');pick(1);fromHash();{const o=NM.map(([c,n],i)=>`<option value="${i+1}">${c} – ${esc(n)}</option>`).join('');document.getElementById('ca').innerHTML=o;document.getElementById('cb').innerHTML=o;document.getElementById('ca').value='14';document.getElementById('cb').value='4';compare()}document.getElementById('load').remove();dispatchEvent(new CustomEvent('kgready',{detail:{D,cls,cid,BB,brId}}))}).catch(()=>{document.getElementById('load').textContent='Não foi possível carregar os dados do mapa.'});
 }
 </script>
 </body>
