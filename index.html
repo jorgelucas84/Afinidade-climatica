@@ -237,6 +237,63 @@ tr[data-iso]{cursor:pointer}tr[data-iso]:hover td{background:light-dark(#f3f1ed,
 .kx{margin-top:26px;padding-top:22px;border-top:2px solid var(--rule)}
 .kx>h2{font-size:24px;margin:0 0 4px}
 @media(max-width:700px){.thm{position:static;margin:0 0 12px}.wrow{grid-template-columns:minmax(0,1fr) 3.6em}.wrow input{grid-column:1/-1;grid-row:2}}
+/* ===== Visual 2: abas em cartões com degradê ===== */
+#t-c1,.tab-btn[data-t=c1]{--g1:#4f46e5;--g2:#06b6d4}
+#t-c2,.tab-btn[data-t=c2]{--g1:#f97316;--g2:#e11d74}
+#t-c3,.tab-btn[data-t=c3]{--g1:#059669;--g2:#0ea5e9}
+#t-c4,.tab-btn[data-t=c4]{--g1:#e8a200;--g2:#16a34a}
+#t-decisao,.tab-btn[data-t=decisao]{--g1:#7c3aed;--g2:#db2777}
+.tab{--grad:linear-gradient(135deg,var(--g1),var(--g2))}
+.top{background:radial-gradient(1200px 500px at 85% -10%,#7c3aed55,transparent 60%),radial-gradient(900px 500px at 10% 120%,#06b6d455,transparent 60%),linear-gradient(120deg,#0b1d2e,#0f3443 55%,#1b2450)}
+.top::after{display:none}
+.top .in{padding-bottom:clamp(54px,6vw,80px)}
+.top h1{background:linear-gradient(90deg,#fff 30%,#a5f3fc 70%,#f5d0fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.navlbl{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;font-weight:600;color:#e0f2fe;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:6px 14px}
+.tabs{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:none;margin-top:clamp(-46px,-4vw,-34px);padding:10px 0;transition:box-shadow .2s}
+.tabs.stuck{box-shadow:0 8px 24px #0000001f;border-bottom:1px solid var(--rule)}
+.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;overflow:visible}
+@media(max-width:1000px){.tabs .in{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.tab-btn{min-width:220px;scroll-snap-align:start}}
+.tab-btn{all:unset;box-sizing:border-box;position:relative;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--rule);box-shadow:0 2px 6px #0000000f;transition:transform .18s,box-shadow .18s,background .18s;overflow:hidden;white-space:nowrap;font-size:15px;font-weight:600}
+.tab-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--g1),var(--g2))}
+.tab-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--g1) 28%,transparent);border-color:color-mix(in srgb,var(--g1) 45%,var(--rule));color:var(--ink)}
+.tab-btn[aria-selected=true]{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:transparent;box-shadow:0 12px 28px color-mix(in srgb,var(--g2) 40%,transparent);transform:translateY(-2px)}
+.tab-btn[aria-selected=true]::before{display:none}
+.tab-btn:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.tab-btn .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--g1) 35%,transparent)}
+.tab-btn[aria-selected=true] .ic{background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff55}
+.tab-btn .ic svg{width:22px;height:22px}
+.tab-btn .tx{display:flex;flex-direction:column;min-width:0}
+.tab-btn .tx em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tab-btn[aria-selected=true] .tx em{color:#ffffffcc;-webkit-text-fill-color:#ffffffcc;background:none}
+.tab-btn .tx span{overflow:hidden;text-overflow:ellipsis}
+.tab-btn small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin:0}
+.tab-btn[aria-selected=true] small{color:#ffffffd0}
+/* cabeçalho de cada aba */
+.tab .thead{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 13%,var(--panel)),color-mix(in srgb,var(--g2) 13%,var(--panel)));border:1px solid color-mix(in srgb,var(--g1) 25%,var(--rule));border-radius:20px;padding:clamp(18px,2.4vw,28px);box-shadow:var(--shadow);overflow:hidden}
+.tab .thead::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g2) 30%,transparent),transparent);pointer-events:none}
+.tab .thead h2{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.tab .thead .chip{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff!important}
+.tab .src{position:relative;z-index:1;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.tab .kpi{border-top:4px solid transparent;border-image:linear-gradient(90deg,var(--g1),var(--g2)) 1;border-radius:0 0 12px 12px}
+.tab .kpi .v{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.tab .kpi.br .v{background:none;color:#1f8a3b}
+.tab .filt button[aria-pressed=true]{background:linear-gradient(135deg,var(--g1),var(--g2));border-color:transparent;color:#fff}
+.tab .trow .bar i,.tab td .mini i{background:linear-gradient(90deg,var(--g1),var(--g2))}
+.tab .eqb{border-left-color:var(--g1)}
+.tab .method h3,.tab .top10 h3,.tab .tbar h3{display:flex;align-items:center;gap:8px}
+.tab .method h3::before,.tab .top10 h3::before,.tab .tbar h3::before{content:"";width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.tab .hero .big{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tab .pill b{background:linear-gradient(135deg,var(--g1),var(--g2))}
+.tab .crow.sel{box-shadow:inset 4px 0 0 var(--g1);background:color-mix(in srgb,var(--g1) 9%,var(--panel))}
+.tab .cc{border-top:4px solid transparent;border-image:linear-gradient(90deg,var(--g1),var(--g2)) 1;border-radius:0 0 12px 12px}
+.tab .wrow input[type=range]{accent-color:var(--g1)}
+.tab .ctl .seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.tab .kx{border-top:0;margin-top:30px}
+.foot{text-align:center}
+.tabs{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tabs.stuck{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tab-btn{white-space:normal;line-height:1.25}
+.tab-btn .tx span{overflow:visible}
 </style>
 </head>
 <body>
@@ -244,15 +301,18 @@ tr[data-iso]{cursor:pointer}tr[data-iso]:hover td{background:light-dark(#f3f1ed,
 <div class="eyebrow"><b>DNIT · IPR</b><span>Universidade Federal do Ceará · TED nº 106/2026</span></div>
 <h1>Seleção de países para o banco de dados de misturas asfálticas</h1>
 <p class="lead">Produto IV · Relatório Parcial IPR RP-001. Quatro critérios objetivos (produção científica, densidade da malha pavimentada, qualidade da infraestrutura e afinidade climática com o Brasil) são normalizados de 0 a 10 e combinados no Índice de Qualidade Rodoviária, que define os países a analisar.</p>
+<span class="navlbl">↓ Escolha uma das 5 abas abaixo: 4 critérios e a decisão final</span>
 <button class="thm" id="theme" type="button">◐ Tema: automático</button>
 </div></header>
-<nav class="tabs" role="tablist" aria-label="Critérios"><div class="in"><button class="tab-btn" role="tab" data-t="c1" aria-controls="t-c1" aria-selected="false"><span class="cd">C1</span><span>Produção científica<small>Scopus</small></span></button><button class="tab-btn" role="tab" data-t="c2" aria-controls="t-c2" aria-selected="false"><span class="cd">C2</span><span>Densidade da malha<small>km pavimentados / área</small></span></button><button class="tab-btn" role="tab" data-t="c3" aria-controls="t-c3" aria-selected="false"><span class="cd">C3</span><span>Qualidade da infraestrutura<small>WEF 2019</small></span></button><button class="tab-btn" role="tab" data-t="c4" aria-controls="t-c4" aria-selected="false"><span class="cd">C4</span><span>Afinidade climática<small>Köppen-Geiger</small></span></button><button class="tab-btn dec" role="tab" data-t="decisao" aria-controls="t-decisao" aria-selected="false"><span class="cd">IQR</span><span>Decisão final<small>países escolhidos</small></span></button></div></nav>
+<nav class="tabs" role="tablist" aria-label="Critérios"><div class="in"><button class="tab-btn" role="tab" data-t="c1" aria-controls="t-c1" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7h7M9 10.5h5"/></svg></span><span class="tx"><em>Critério 1</em><span>Produção científica</span><small>Scopus</small></span></button><button class="tab-btn" role="tab" data-t="c2" aria-controls="t-c2" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 5 21M16 3l3 18M12 4v3M12 10.5v3M12 17v3"/></svg></span><span class="tx"><em>Critério 2</em><span>Densidade da malha</span><small>km pavimentados / área</small></span></button><button class="tab-btn" role="tab" data-t="c3" aria-controls="t-c3" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span><span class="tx"><em>Critério 3</em><span>Qualidade da infraestrutura</span><small>WEF 2019</small></span></button><button class="tab-btn" role="tab" data-t="c4" aria-controls="t-c4" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M2.5 8H1M3.9 3.9l1 1M12.1 3.9l-1 1"/><path d="M9 20h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 9 20z"/></svg></span><span class="tx"><em>Critério 4</em><span>Afinidade climática</span><small>Köppen-Geiger</small></span></button><button class="tab-btn" role="tab" data-t="decisao" aria-controls="t-decisao" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M16 5h3a3 3 0 0 1-3 4M8 5H5a3 3 0 0 0 3 4M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg></span><span class="tx"><em>Resultado</em><span>Decisão final</span><small>IQR e países escolhidos</small></span></button></div></nav>
 <main>
 <section class="tab" id="t-c1" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
 <section class="tab" id="t-c2" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
 <section class="tab" id="t-c3" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
-<section class="tab" id="t-c4" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div>
-<div class="kx"><h2>Explorador dos climas de Köppen-Geiger</h2><p class="sub">Mapa de 1991–2020 a partir do TIF de 1 km (Beck et al. 2023), agregado a 0,1°. Escolha um clima no seletor (ou na legenda) para ver só ele, na cor original; a tabela abaixo do mapa lista os países que o têm. Na vista “Semelhança com o Brasil”, cada país tem a cor da sua semelhança calculada com os 30 climas.</p>
+<section class="tab" id="t-c4" role="tabpanel"><div class="wrap">
+<div class="kexp">
+<h1>Os 30 climas de Köppen-Geiger no mundo</h1>
+<p class="sub">Mapa de 1991–2020 a partir do TIF de 1 km (Beck et al. 2023), agregado a 0,1°. Escolha um clima no seletor (ou na legenda) para ver só ele, na cor original; a tabela abaixo do mapa lista os países que o têm. Passe o mouse para ver o clima e o país de cada ponto. Na vista “Semelhança com o Brasil”, cada país tem a cor da sua nota na planilha.</p>
 <fieldset class="regs" id="regs" style="margin:0 0 12px"><legend class="sr" style="position:absolute;left:-9999px">Regiões a visualizar</legend></fieldset>
 <div class="bar">
  <div class="seg" role="group" aria-label="Camada">
@@ -368,7 +428,9 @@ tr[data-iso]{cursor:pointer}tr[data-iso]:hover td{background:light-dark(#f3f1ed,
  <section class="card"><h2>Perfil do Brasil</h2><div id="br"></div>
  <p class="note">Porcentagem da área do território. Veja “Sobre os dados”.</p></section>
 </div>
-</div></div></section>
+
+</div>
+<div class="kx"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></div></section>
 <section class="tab" id="t-decisao" role="tabpanel"><div class="wrap"><div class="gen"><p style="color:var(--mute)">Carregando…</p></div></div></section>
 </main>
 <footer class="wrap foot" style="padding-top:0;padding-bottom:28px">Fontes: Scopus (Elsevier); International Road Federation, <i>World Road Statistics</i>; World Economic Forum, <i>Global Competitiveness Report 2019</i>; Beck et al. (2023), <i>Scientific Data</i> 10, 724; Natural Earth. Dados da planilha “Seleção de países” (03/12/2026).</footer>
@@ -631,6 +693,7 @@ addEventListener('kgready',e=>{KG=e.detail;rowOf=[];const go=()=>{for(const i in
  SM.buf=document.createElement('canvas');SM.buf.width=KG.D.W;SM.buf.height=KG.D.H;SM.bctx=SM.buf.getContext('2d');document.getElementById('sload')?.remove();
  if(TAB()!=='c4'){smRender();smFitCont(CF[TAB()]||'')}};ready?go():setTimeout(function w(){ready?go():setTimeout(w,100)},100)});
 })();
+{const nv=document.querySelector('.tabs'),sen=document.createElement('div');nv.before(sen);new IntersectionObserver(([e])=>nv.classList.toggle('stuck',!e.isIntersecting)).observe(sen)}
 
 </script>
 <script>
